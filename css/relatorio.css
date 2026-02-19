@@ -1,0 +1,83 @@
+/**
+ * Relatórios - tabela e impressão
+ */
+
+.relatorio-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--navy-950);
+}
+
+.relatorio-header h1 {
+  font-size: 1.125rem;
+  color: var(--navy-950);
+  font-weight: 700;
+}
+
+.relatorio-header .subtitulo {
+  font-size: 0.875rem;
+  color: var(--slate-600);
+  margin-top: 0.25rem;
+}
+
+.relatorio-header .data {
+  font-size: 0.75rem;
+  color: var(--slate-500);
+  margin-top: 0.5rem;
+}
+
+.relatorio-vazio {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--slate-500);
+}
+
+.relatorio-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.relatorio-tabela th,
+.relatorio-tabela td {
+  border: 1px solid var(--slate-300);
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+}
+
+.relatorio-tabela th {
+  background: var(--navy-950);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.relatorio-tabela tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.relatorio-tabela tr:hover {
+  background: var(--slate-200);
+}
+
+/* Janela de impressão */
+.relatorio-print body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--white);
+  font-family: var(--font-family);
+  font-size: 11pt;
+  color: var(--slate-800);
+  min-height: auto;
+  background-image: none;
+}
+
+@media print {
+  .relatorio-tabela {
+    font-size: 9pt;
+  }
+
+  .relatorio-print body {
+    padding: 12px;
+  }
+}

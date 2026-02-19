@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prontuário - Foradini Ritmologia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/modais.css">
+  <link rel="stylesheet" href="css/pacientes.css">
+  <link rel="stylesheet" href="css/prontuario.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+</head>
+<body class="prontuario-body">
+  <div id="prontuarioApp">
+    <header class="prontuario-header">
+      <div class="prontuario-header-inner">
+        <div id="prontuarioHeaderSemNomeSocial" class="prontuario-header-layout hidden">
+          <h1 class="prontuario-paciente-nome" id="prontuarioPacienteNome"></h1>
+          <div class="prontuario-paciente-detalhes">
+            <span id="prontuarioSexo">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioDataNasc">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioIdade">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioProntNum">Pront. —</span>
+          </div>
+        </div>
+        <div id="prontuarioHeaderComNomeSocial" class="prontuario-header-layout hidden">
+          <div class="prontuario-nome-social-linha">
+            <h1 class="prontuario-nome-social-destaque" id="prontuarioNomeSocial">—</h1>
+            <span class="prontuario-nome-social-label">Nome social</span>
+            <span class="prontuario-sep">•</span>
+            <span class="prontuario-genero" id="prontuarioGenero">—</span>
+          </div>
+          <div class="prontuario-nome-registral" id="prontuarioNomeRegistral">—</div>
+          <div class="prontuario-paciente-detalhes">
+            <span id="prontuarioSexo2">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioDataNasc2">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioIdade2">—</span>
+            <span class="prontuario-sep">•</span>
+            <span id="prontuarioProntNum2">Pront. —</span>
+          </div>
+        </div>
+        <div class="prontuario-loading" id="prontuarioLoading">
+          <span class="prontuario-ampulheta" aria-hidden="true"></span>
+        </div>
+      </div>
+    </header>
+    <main class="prontuario-main">
+      <div class="prontuario-content">
+        <div id="prontuarioFormAtendimentoWrap" class="prontuario-form-wrap hidden">
+          <form id="prontuarioAtendimentoForm" class="prontuario-atendimento-form">
+            <div class="form-group">
+              <label for="atendimentoTipo" class="form-label">Tipo de atendimento</label>
+              <select id="atendimentoTipo" name="tipoAtendimento" class="form-input" required>
+                <option value="">— Selecione —</option>
+                <option value="consulta_amb">Consulta Ambulatorial</option>
+                <option value="visita_hosp">Visita Hospitalar</option>
+                <option value="resposta_parecer">Resposta de Parecer</option>
+              </select>
+            </div>
+            <div class="form-group" id="atendimentoLocalWrap">
+              <label for="atendimentoLocal" class="form-label">Local</label>
+              <select id="atendimentoLocal" name="atendimentoLocal" class="form-input">
+                <option value="">— Selecione —</option>
+              </select>
+              <input type="text" id="atendimentoLocalOutro" class="form-input hidden" placeholder="Informe o local" maxlength="100" style="margin-top: 0.5rem;" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Está em atendimento?</label>
+              <div class="form-radio-group">
+                <label class="form-radio">
+                  <input type="radio" name="emAtendimento" value="sim" />
+                  <span>Sim</span>
+                </label>
+                <label class="form-radio">
+                  <input type="radio" name="emAtendimento" value="nao" />
+                  <span>Não</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-group" id="atendimentoDataWrap">
+              <label for="atendimentoData" class="form-label">Data do atendimento</label>
+              <input type="text" id="atendimentoData" name="dataAtendimento" class="form-input" placeholder="Clique para selecionar" readonly />
+            </div>
+            <div class="form-group">
+              <label for="atendimentoResumo" class="form-label">Resumo do caso</label>
+              <textarea id="atendimentoResumo" name="resumoCaso" class="form-input form-textarea" rows="5" placeholder="Descreva o resumo do caso clínico..." maxlength="5000"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="atendimentoMedicamentoInput" class="form-label">Medicamentos em uso</label>
+              <p class="form-hint">Digite para filtrar e selecione na lista. Múltipla seleção.</p>
+              <div class="atendimento-medicamento-wrap">
+                <input type="text" id="atendimentoMedicamentoInput" class="form-input" placeholder="Ex: Losartana, AAS..." autocomplete="off" />
+                <div id="atendimentoMedicamentoDropdown" class="atendimento-diagnostico-dropdown hidden"></div>
+                <div id="atendimentoMedicamentoSelecionados" class="atendimento-diagnostico-selecionados"></div>
+                <div id="medicamentoAlertasWrap" class="medicamento-alertas-wrap hidden"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="atendimentoDiagnosticoInput" class="form-label">Diagnósticos</label>
+              <p class="form-hint">Digite para filtrar e selecione na lista. Múltipla seleção.</p>
+              <div class="atendimento-diagnostico-wrap">
+                <input type="text" id="atendimentoDiagnosticoInput" class="form-input" placeholder="Ex: Desloc, Fibr..." autocomplete="off" />
+                <div id="atendimentoDiagnosticoDropdown" class="atendimento-diagnostico-dropdown hidden"></div>
+                <div id="atendimentoDiagnosticoSelecionados" class="atendimento-diagnostico-selecionados"></div>
+              </div>
+            </div>
+            <div id="dispositivosWrap" class="dispositivos-wrap">
+              <h3 class="dispositivos-titulo">Dispositivos implantáveis</h3>
+              <div class="form-group">
+                <label class="form-label">Paciente possui marcapasso ou outros dispositivos correlatos?</label>
+                <div class="form-radio-group">
+                  <label class="form-radio">
+                    <input type="radio" name="temDispositivo" value="sim" />
+                    <span>Sim</span>
+                  </label>
+                  <label class="form-radio">
+                    <input type="radio" name="temDispositivo" value="nao" checked />
+                    <span>Não</span>
+                  </label>
+                </div>
+              </div>
+              <div id="dispositivosBlocoWrap" class="dispositivos-bloco hidden">
+                <div class="form-group">
+                  <label for="dispositivoInput" class="form-label">Tipo(s) de dispositivo</label>
+                  <p class="form-hint">Digite para filtrar e selecione. Múltipla seleção.</p>
+                  <div class="atendimento-diagnostico-wrap">
+                    <input type="text" id="dispositivoInput" class="form-input" placeholder="Ex: Marcapasso, CDI..." autocomplete="off" />
+                    <div id="dispositivoDropdown" class="atendimento-diagnostico-dropdown hidden"></div>
+                    <div id="dispositivoSelecionados" class="atendimento-diagnostico-selecionados"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="dispositivoDescricao" class="form-label">Breve descrição</label>
+                  <textarea id="dispositivoDescricao" name="dispositivoDescricao" class="form-input form-textarea" rows="2" placeholder="Observações sobre os dispositivos do paciente..." maxlength="1000"></textarea>
+                </div>
+                <div class="dispositivos-carteirinha">
+                  <label class="form-label">Foto da carteirinha do dispositivo</label>
+                  <p class="form-hint">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</p>
+                  <div class="dispositivos-carteirinha-upload">
+                    <input type="file" id="dispositivoCarteirinhaInput" class="exame-file-input" accept="image/*" capture="environment" />
+                    <div id="dispositivoCarteirinhaDropzone" class="exame-dropzone dispositivos-dropzone">Soltar ou clicar para enviar</div>
+                    <div id="dispositivoCarteirinhaPreview" class="dispositivos-carteirinha-preview"></div>
+                  </div>
+                  <div class="dispositivos-campos-lidos">
+                    <div class="form-group dispositivos-ler-wrap">
+                      <button type="button" id="dispositivoLerCamposBtn" class="btn-secondary dispositivos-ler-btn" disabled>Ler campos da foto</button>
+                      <span class="dispositivos-ler-status" id="dispositivoLerStatus"></span>
+                    </div>
+                    <div class="dispositivos-campos-grid">
+                      <div class="form-group">
+                        <label for="dispositivoFabricante" class="form-label">Fabricante</label>
+                        <input type="text" id="dispositivoFabricante" class="form-input" placeholder="Ex: Medtronic, Abbott..." maxlength="100" />
+                      </div>
+                      <div class="form-group">
+                        <label for="dispositivoModelo" class="form-label">Modelo</label>
+                        <input type="text" id="dispositivoModelo" class="form-input" placeholder="Ex: Advisa DR MRI..." maxlength="100" />
+                      </div>
+                      <div class="form-group">
+                        <label for="dispositivoNumeroSerie" class="form-label">Número de série</label>
+                        <input type="text" id="dispositivoNumeroSerie" class="form-input" placeholder="Ex: ABC123456..." maxlength="80" />
+                      </div>
+                      <div class="form-group">
+                        <label for="dispositivoDataImplante" class="form-label">Data de implante</label>
+                        <input type="text" id="dispositivoDataImplante" class="form-input" placeholder="dd/mm/aaaa" maxlength="10" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="prontuarioExamesWrap" class="prontuario-exames-wrap">
+              <h3 class="prontuario-exames-titulo">Exames</h3>
+              <div class="exame-bloco" data-exame="eletrocardiograma">
+                <h4 class="exame-bloco-titulo">Eletrocardiograma</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+                <div class="exame-ecg-interpretacao">
+                  <label class="form-label">Interpretação do traçado por algoritmos</label>
+                  <p class="form-hint">Extrai interpretação do ECG da foto mediante algoritmos.</p>
+                  <button type="button" class="btn-secondary exame-ecg-interpretar-btn" disabled>Interpretar traçado da foto</button>
+                  <div class="exame-ecg-resultado"></div>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="ecocardiograma">
+                <h4 class="exame-bloco-titulo">Ecocardiograma</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="holter">
+                <h4 class="exame-bloco-titulo">Holter</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="teste_ergometrico">
+                <h4 class="exame-bloco-titulo">Teste Ergométrico</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="cateterismo">
+                <h4 class="exame-bloco-titulo">Cateterismo Cardíaco</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="laboratoriais">
+                <h4 class="exame-bloco-titulo">Exames Laboratoriais</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+              <div class="exame-bloco" data-exame="outros">
+                <h4 class="exame-bloco-titulo">Outros Exames</h4>
+                <div class="form-group">
+                  <label class="form-label">Descrição</label>
+                  <textarea class="form-input form-textarea exame-descricao" rows="2" placeholder="Breve descrição do exame..." maxlength="1000"></textarea>
+                </div>
+                <div class="exame-upload-wrap">
+                  <input type="file" class="exame-file-input" accept="image/*" capture="environment" multiple />
+                  <div class="exame-dropzone">📷 Celular: toque para fotografar · 💻 Desktop: arraste a foto aqui</div>
+                  <div class="exame-previews"></div>
+                </div>
+                <div class="exame-ler-campos-wrap">
+                  <button type="button" class="btn-secondary exame-ler-campos-btn" disabled>Ler campos da foto</button>
+                  <span class="exame-ler-status"></span>
+                </div>
+              </div>
+            </div>
+            <div id="desfechoWrap" class="desfecho-wrap">
+              <h3 class="desfecho-titulo">Desfecho do atendimento</h3>
+              <div class="form-group">
+                <label class="form-label">Tipo de desfecho</label>
+                <div class="form-radio-group desfecho-tipo-group">
+                  <label class="form-radio">
+                    <input type="radio" name="desfechoTipo" value="seguimento_amb" />
+                    <span>Seguimento ambulatorial</span>
+                  </label>
+                  <label class="form-radio">
+                    <input type="radio" name="desfechoTipo" value="cirurgia" />
+                    <span>Indicação cirúrgica</span>
+                  </label>
+                  <label class="form-radio">
+                    <input type="radio" name="desfechoTipo" value="internacao" />
+                    <span>Acompanhamento da internação</span>
+                  </label>
+                </div>
+              </div>
+              <div id="desfechoSeguimentoWrap" class="desfecho-bloco hidden">
+                <div class="form-group">
+                  <label for="desfechoPrazo" class="form-label">Retorno em quanto tempo?</label>
+                  <select id="desfechoPrazo" name="desfechoPrazo" class="form-input">
+                    <option value="">— Selecione —</option>
+                    <option value="7">7 dias</option>
+                    <option value="15">15 dias</option>
+                    <option value="30">1 mês</option>
+                    <option value="60">2 meses</option>
+                    <option value="90">3 meses</option>
+                    <option value="180">6 meses</option>
+                    <option value="365">1 ano</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-checkbox desfecho-lembrete-crm">
+                    <input type="checkbox" id="desfechoLembreteCrm" name="desfechoLembreteCrm" />
+                    <span>Criar lembrete para o paciente marcar consulta de revisão no período indicado</span>
+                  </label>
+                  <p class="form-hint">O lembrete será registrado no CRM para eventual notificação ao paciente.</p>
+                </div>
+              </div>
+              <div id="desfechoCirurgiaWrap" class="desfecho-bloco hidden">
+                <div class="form-group">
+                  <label for="tussPrincipalInput" class="form-label">Procedimento principal (TUSS)</label>
+                  <p class="form-hint">Digite código ou descrição para buscar. Selecione ou adicione novo.</p>
+                  <div class="tuss-input-wrap">
+                    <input type="text" id="tussPrincipalInput" class="form-input" placeholder="Ex: 30904145, marca-passo bicameral..." autocomplete="off" />
+                    <div id="tussPrincipalDropdown" class="atendimento-diagnostico-dropdown hidden"></div>
+                    <div id="tussPrincipalSelecionado" class="tuss-selecionado"></div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="tussSecundariosInput" class="form-label">Procedimentos secundários (TUSS)</label>
+                  <p class="form-hint">Adicione procedimentos auxiliares, se houver.</p>
+                  <div class="tuss-input-wrap">
+                    <input type="text" id="tussSecundariosInput" class="form-input" placeholder="Ex: 30918014, estudo eletrofisiológico..." autocomplete="off" />
+                    <div id="tussSecundariosDropdown" class="atendimento-diagnostico-dropdown hidden"></div>
+                    <div id="tussSecundariosSelecionados" class="atendimento-diagnostico-selecionados"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="desfechoInternacaoWrap" class="desfecho-bloco hidden">
+                <div class="form-group">
+                  <label for="desfechoInternacaoObs" class="form-label">Observações do acompanhamento</label>
+                  <textarea id="desfechoInternacaoObs" name="desfechoInternacaoObs" class="form-input form-textarea" rows="2" placeholder="Observações sobre o acompanhamento da internação..." maxlength="1000"></textarea>
+                </div>
+              </div>
+            </div>
+            <div id="resumoAtendimentoWrap" class="resumo-atendimento-wrap">
+              <h3 class="resumo-atendimento-titulo">Resumo do atendimento</h3>
+              <p class="form-hint resumo-atendimento-desc">Revise o resumo estruturado. Será salvo para consulta rápida quando for acionado sobre o paciente.</p>
+              <div class="resumo-atendimento-preview" id="resumoAtendimentoPreview"></div>
+              <div class="form-group">
+                <label for="resumoReferenciaInput" class="form-label">Resumo para referência rápida</label>
+                <p class="form-hint">Texto condensado que aparece ao consultar o último atendimento do paciente. Pode ser gerado a partir do formulário e editado.</p>
+                <div class="resumo-referencia-actions">
+                  <button type="button" id="resumoGerarBtn" class="btn-secondary">Gerar a partir do formulário</button>
+                </div>
+                <textarea id="resumoReferenciaInput" class="form-input form-textarea" rows="5" placeholder="Clique em 'Gerar a partir do formulário' ou digite o resumo..." maxlength="2000"></textarea>
+              </div>
+            </div>
+            <div class="form-group prontuario-form-actions">
+              <button type="submit" id="atendimentoSalvarBtn" class="btn-primary">Salvar atendimento</button>
+              <button type="button" data-action="prontuario-finalizar" class="btn-secondary">Finalizar atendimento</button>
+              <button type="button" data-action="prontuario-solicitar-cirurgia" class="btn-secondary">Solicitar cirurgia</button>
+              <a href="#" data-action="prontuario-voltar" class="prontuario-btn-voltar">← Voltar à página inicial</a>
+            </div>
+          </form>
+          <div id="prontuarioAtendimentoMsg" class="message-box hidden"></div>
+        </div>
+        <div id="prontuarioVoltarSoWrap" class="prontuario-voltar-wrap">
+          <a href="#" data-action="prontuario-voltar" class="prontuario-btn-voltar">← Voltar à página inicial</a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+  <script src="js/utils/format.js"></script>
+  <script>
+    (function() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCKMFW4FPMMn2e6rn-B_n6QH_P_H87hyos",
+        authDomain: "foradiniritmologia.firebaseapp.com",
+        projectId: "foradiniritmologia",
+        storageBucket: "foradiniritmologia.firebasestorage.app",
+        messagingSenderId: "156549263112",
+        appId: "1:156549263112:web:3893448846405a2ae686bd",
+        measurementId: "G-9F3TNB21J1"
+      };
+      if (typeof firebase === 'undefined') return;
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      const db = firebase.firestore();
+
+      function calcularIdade(dataStr) {
+        if (!dataStr || !dataStr.trim()) return null;
+        let iso = dataStr;
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(dataStr.trim()) && typeof parseDataBr === 'function') {
+          iso = parseDataBr(dataStr.trim());
+          if (!iso) return null;
+        }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+        const [y, m, d] = iso.split('-').map(Number);
+        const hoje = new Date();
+        let idade = hoje.getFullYear() - y;
+        const mDiff = hoje.getMonth() + 1 - m;
+        const dDiff = hoje.getDate() - d;
+        if (mDiff < 0 || (mDiff === 0 && dDiff < 0)) idade--;
+        return idade >= 0 ? idade : null;
+      }
+
+      function formatarDataBr(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '—';
+        const [a, m, d] = iso.split('-');
+        return d + '/' + m + '/' + a;
+      }
+
+      function formatarNumeroProntuario(num) {
+        return String(num != null ? num : '').padStart(6, '0');
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const pacienteId = params.get('id') || params.get('pacienteId') || '';
+      const tipo = params.get('tipo') || 'atendimento';
+
+      const nomeEl = document.getElementById('prontuarioPacienteNome');
+      const loadingEl = document.getElementById('prontuarioLoading');
+      const layoutSem = document.getElementById('prontuarioHeaderSemNomeSocial');
+      const layoutCom = document.getElementById('prontuarioHeaderComNomeSocial');
+      const sexoEl = document.getElementById('prontuarioSexo');
+      const dataNascEl = document.getElementById('prontuarioDataNasc');
+      const idadeEl = document.getElementById('prontuarioIdade');
+      const prontEl = document.getElementById('prontuarioProntNum');
+      const nomeSocialEl = document.getElementById('prontuarioNomeSocial');
+      const nomeRegistralEl = document.getElementById('prontuarioNomeRegistral');
+      const generoEl = document.getElementById('prontuarioGenero');
+      const sexoEl2 = document.getElementById('prontuarioSexo2');
+      const dataNascEl2 = document.getElementById('prontuarioDataNasc2');
+      const idadeEl2 = document.getElementById('prontuarioIdade2');
+      const prontEl2 = document.getElementById('prontuarioProntNum2');
+      const formWrap = document.getElementById('prontuarioFormAtendimentoWrap');
+      const voltarSoWrap = document.getElementById('prontuarioVoltarSoWrap');
+
+      function labelSexo(v) {
+        if (!v) return '—';
+        var map = { M: 'Masculino', F: 'Feminino' };
+        return map[v] || '—';
+      }
+      function labelGenero(v) {
+        if (!v) return '—';
+        var map = {
+          cis_m: 'Cisgênero masculino', cis_f: 'Cisgênero feminino',
+          trans_m: 'Transgênero masculino', trans_f: 'Transgênero feminino',
+          nao_bin: 'Não-binário', outro: 'Outro', nao_inf: 'Prefiro não informar'
+        };
+        return map[v] || '—';
+      }
+      function hideLoadingMostrarLayout(comNomeSocial) {
+        if (loadingEl) loadingEl.classList.add('hidden');
+        if (layoutSem) layoutSem.classList.toggle('hidden', !!comNomeSocial);
+        if (layoutCom) layoutCom.classList.toggle('hidden', !comNomeSocial);
+      }
+
+      document.addEventListener('click', function(e) {
+        var action = e.target.closest('[data-action]')?.dataset?.action;
+        if (action === 'prontuario-voltar' || action === 'prontuario-finalizar') {
+          e.preventDefault();
+          var base = window.location.pathname.replace(/[^/]*$/, '') || '/';
+          if (!base.endsWith('/')) base += '/';
+          var targetUrl = window.location.origin + base + 'index.html';
+          if (window.opener) {
+            try { window.opener.focus(); } catch (_) {}
+            window.close();
+            setTimeout(function() { window.location.replace(targetUrl); }, 100);
+          } else {
+            window.location.replace(targetUrl);
+          }
+        } else if (action === 'prontuario-solicitar-cirurgia') {
+          e.preventDefault();
+          var base = window.location.pathname.replace(/[^/]*$/, '') || '/';
+          var url = window.location.origin + base + (base.endsWith('/') ? '' : '/') + 'index.html';
+          if (pacienteId) url += '?panel=solicitarCirurgia&pacienteId=' + encodeURIComponent(pacienteId);
+          window.location.href = url;
+        }
+      });
+
+      if (!pacienteId) {
+        nomeEl.textContent = 'Paciente não identificado';
+        hideLoadingMostrarLayout(false);
+        sexoEl.textContent = '—';
+        dataNascEl.textContent = '—';
+        idadeEl.textContent = '—';
+        prontEl.textContent = 'Pront. —';
+        if (voltarSoWrap) voltarSoWrap.classList.remove('hidden');
+        return;
+      }
+
+      function obterBaseData() {
+        var base = window.location.pathname.replace(/[^/]*$/, '') || '/';
+        return (window.location.origin + base + (base.endsWith('/') ? '' : '/'));
+      }
+
+      async function carregarListaDeArquivo(nomeArquivo) {
+        try {
+          var url = obterBaseData() + 'data/' + nomeArquivo;
+          var res = await fetch(url);
+          if (!res.ok) return [];
+          var arr = await res.json();
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+          console.warn('[Prontuário] Erro ao carregar ' + nomeArquivo + ':', e);
+          return [];
+        }
+      }
+
+      var medicamentosAlertasData = { suspensao_pre_op: [], esvaziamento_gastrico: [] };
+
+      async function carregarMedicamentosAlertas() {
+        try {
+          var url = obterBaseData() + 'data/medicamentos-alertas.json';
+          var res = await fetch(url);
+          if (!res.ok) return;
+          var data = await res.json();
+          medicamentosAlertasData.suspensao_pre_op = Array.isArray(data.suspensao_pre_op) ? data.suspensao_pre_op : [];
+          medicamentosAlertasData.esvaziamento_gastrico = Array.isArray(data.esvaziamento_gastrico) ? data.esvaziamento_gastrico : [];
+        } catch (e) {
+          console.warn('[Prontuário] Erro ao carregar medicamentos-alertas.json:', e);
+        }
+      }
+
+      function normalizarNome(n) {
+        return (n || '').toLowerCase().trim();
+      }
+
+      function medicamentoEmLista(nome, lista) {
+        var n = normalizarNome(nome);
+        return lista.some(function(item) {
+          var itemNome = normalizarNome(item.nome);
+          return itemNome === n || n.indexOf(itemNome) === 0 || itemNome.indexOf(n) === 0;
+        });
+      }
+
+      function obterAlertaParaMedicamento(nome, lista) {
+        var n = normalizarNome(nome);
+        for (var i = 0; i < lista.length; i++) {
+          var item = lista[i];
+          var itemNome = normalizarNome(item.nome);
+          if (itemNome === n) return item;
+          if (n.indexOf(itemNome) === 0 || itemNome.indexOf(n) === 0) return item;
+        }
+        return null;
+      }
+
+      function renderMedicamentoAlertas(medicamentosSelecionadosArr) {
+        var wrap = document.getElementById('medicamentoAlertasWrap');
+        if (!wrap) return;
+        if (!medicamentosSelecionadosArr || medicamentosSelecionadosArr.length === 0) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        var suspensao = [];
+        var esvaziamento = [];
+        medicamentosSelecionadosArr.forEach(function(m) {
+          var a1 = obterAlertaParaMedicamento(m, medicamentosAlertasData.suspensao_pre_op);
+          if (a1) suspensao.push({ nome: m, dias: a1.dias, obs: a1.obs });
+          var a2 = obterAlertaParaMedicamento(m, medicamentosAlertasData.esvaziamento_gastrico);
+          if (a2) esvaziamento.push({ nome: m, dias: a2.dias, obs: a2.obs });
+        });
+        var html = '';
+        if (suspensao.length > 0) {
+          html += '<div class="medicamento-alerta medicamento-alerta-suspensao"><strong>Pré-operatório (cirurgia de arritmia):</strong> Os seguintes medicamentos podem precisar ser suspensos antes do procedimento:<ul>';
+          suspensao.forEach(function(s) {
+            var txt = (typeof escaparHtml === 'function' ? escaparHtml(s.nome) : s.nome);
+            if (s.dias > 0) txt += ' — suspender ' + s.dias + ' dia(s) antes';
+            if (s.obs) txt += '. ' + (typeof escaparHtml === 'function' ? escaparHtml(s.obs) : s.obs);
+            html += '<li>' + txt + '</li>';
+          });
+          html += '</ul></div>';
+        }
+        if (esvaziamento.length > 0) {
+          html += '<div class="medicamento-alerta medicamento-alerta-esvaziamento"><strong>Esvaziamento gástrico:</strong> Os seguintes medicamentos podem retardar o esvaziamento gástrico (risco de aspiração):<ul>';
+          esvaziamento.forEach(function(e) {
+            var txt = (typeof escaparHtml === 'function' ? escaparHtml(e.nome) : e.nome);
+            if (e.dias > 0) txt += ' — suspender ' + e.dias + ' dia(s) antes';
+            if (e.obs) txt += '. ' + (typeof escaparHtml === 'function' ? escaparHtml(e.obs) : e.obs);
+            html += '<li>' + txt + '</li>';
+          });
+          html += '</ul></div>';
+        }
+        if (!html) {
+          wrap.classList.add('hidden');
+          wrap.innerHTML = '';
+          return;
+        }
+        wrap.innerHTML = html;
+        wrap.classList.remove('hidden');
+      }
+
+      async function listarMedicamentos() {
+        var ref = db.collection('config').doc('medicamentos');
+        var doc = await ref.get();
+        if (doc.exists && Array.isArray(doc.data()?.lista) && doc.data().lista.length > 0) return doc.data().lista;
+        var lista = await carregarListaDeArquivo('medicamentos.json');
+        if (lista.length > 0) await ref.set({ lista: lista }, { merge: true });
+        return lista.length > 0 ? lista : [];
+      }
+
+      async function listarDiagnosticos() {
+        var ref = db.collection('config').doc('diagnosticos');
+        var doc = await ref.get();
+        if (doc.exists && Array.isArray(doc.data()?.lista) && doc.data().lista.length > 0) return doc.data().lista;
+        var lista = await carregarListaDeArquivo('diagnosticos.json');
+        if (lista.length > 0) await ref.set({ lista: lista }, { merge: true });
+        return lista.length > 0 ? lista : [];
+      }
+
+      async function listarDispositivos() {
+        try {
+          var ref = db.collection('config').doc('dispositivos');
+          var doc = await ref.get();
+          if (doc.exists && Array.isArray(doc.data()?.lista) && doc.data().lista.length > 0) return doc.data().lista;
+          var lista = await carregarListaDeArquivo('dispositivos.json');
+          if (lista.length > 0) await ref.set({ lista: lista }, { merge: true });
+          return lista.length > 0 ? lista : [];
+        } catch (e) {
+          console.warn('[Prontuário] Erro ao carregar dispositivos:', e);
+          return await carregarListaDeArquivo('dispositivos.json').catch(function() { return []; });
+        }
+      }
+
+      async function listarTussProcedimentos() {
+        try {
+          var url = obterBaseData() + 'data/tuss-procedimentos.json';
+          var res = await fetch(url);
+          if (!res.ok) return [];
+          var arr = await res.json();
+          if (!Array.isArray(arr)) return [];
+          return arr.filter(function(x) { return x && x.codigo && x.descricao; });
+        } catch (e) {
+          console.warn('[Prontuário] Erro ao carregar tuss-procedimentos.json:', e);
+          return [];
+        }
+      }
+
+      async function listarLocais() {
+        var ref = db.collection('config').doc('locais');
+        var doc = await ref.get();
+        var locaisIniciais = ['BP', 'BP Mirante', 'Hospital São Cristóvão'];
+        var lista;
+        if (doc.exists && Array.isArray(doc.data()?.lista) && doc.data().lista.length > 0) {
+          lista = doc.data().lista;
+        } else {
+          await ref.set({ lista: locaisIniciais }, { merge: true });
+          lista = locaisIniciais;
+        }
+        return lista;
+      }
+
+      function initFormAtendimento() {
+        var form = document.getElementById('prontuarioAtendimentoForm');
+        var tipoSelect = document.getElementById('atendimentoTipo');
+        var dataWrap = document.getElementById('atendimentoDataWrap');
+        var dataInput = document.getElementById('atendimentoData');
+        var medicamentoInput = document.getElementById('atendimentoMedicamentoInput');
+        var medicamentoDropdown = document.getElementById('atendimentoMedicamentoDropdown');
+        var medicamentoSelecionados = document.getElementById('atendimentoMedicamentoSelecionados');
+        var diagnosticoInput = document.getElementById('atendimentoDiagnosticoInput');
+        var diagnosticoDropdown = document.getElementById('atendimentoDiagnosticoDropdown');
+        var diagnosticoSelecionados = document.getElementById('atendimentoDiagnosticoSelecionados');
+        var msgBox = document.getElementById('prontuarioAtendimentoMsg');
+        var salvarBtn = document.getElementById('atendimentoSalvarBtn');
+
+        var listaMedicamentos = [];
+        var medicamentosSelecionados = [];
+        var listaDiagnosticos = [];
+        var diagnosticosSelecionados = [];
+        var datePickerAtendimento = null;
+
+        carregarMedicamentosAlertas();
+        listarMedicamentos().then(function(lista) {
+          listaMedicamentos = lista || [];
+          if (medicamentoInput && medicamentoInput.value.trim()) {
+            medicamentoRenderDropdown(medicamentoFiltrar(medicamentoInput.value.trim()), medicamentoInput.value.trim());
+          }
+        });
+        listarDiagnosticos().then(function(lista) {
+          listaDiagnosticos = lista || [];
+          if (diagnosticoInput && diagnosticoInput.value.trim()) {
+            renderDropdown(filtrarDiagnosticos(diagnosticoInput.value.trim()), diagnosticoInput.value.trim());
+          }
+        });
+
+        var localSelect = document.getElementById('atendimentoLocal');
+        var localOutro = document.getElementById('atendimentoLocalOutro');
+        listarLocais().then(function(locais) {
+          if (!localSelect || !Array.isArray(locais)) return;
+          var opts = '<option value="">— Selecione —</option>';
+          locais.forEach(function(l) {
+            opts += '<option value="' + (typeof escaparAttr === 'function' ? escaparAttr(l) : (l || '').replace(/"/g, '&quot;')) + '">' + (typeof escaparHtml === 'function' ? escaparHtml(l) : l) + '</option>';
+          });
+          opts += '<option value="__outro__">Outros</option>';
+          localSelect.innerHTML = opts;
+        });
+        if (localSelect && localOutro) {
+          localSelect.addEventListener('change', function() {
+            var ehOutro = localSelect.value === '__outro__';
+            localOutro.classList.toggle('hidden', !ehOutro);
+            if (!ehOutro) localOutro.value = '';
+          });
+          localOutro.addEventListener('blur', function() {
+            var nome = (localOutro.value || '').trim();
+            if (!nome || localSelect.value !== '__outro__') return;
+            var ref = db.collection('config').doc('locais');
+            ref.get().then(function(doc) {
+              var lista = (doc.exists && Array.isArray(doc.data()?.lista)) ? doc.data().lista : [];
+              var norm = nome.toLowerCase();
+              if (!lista.some(function(l) { return (l || '').toLowerCase() === norm; })) {
+                lista.push(nome);
+                ref.set({ lista: lista }, { merge: true });
+                var opt = document.createElement('option');
+                opt.value = nome;
+                opt.textContent = nome;
+                localSelect.insertBefore(opt, localSelect.lastChild);
+              }
+            });
+          });
+        }
+
+        datePickerAtendimento = flatpickr(dataInput, {
+          dateFormat: 'Y-m-d',
+          allowInput: false
+        });
+        dataWrap.classList.add('hidden');
+
+        initExamesUpload();
+        initDispositivos();
+        initDesfecho();
+        initResumoAtendimento();
+        var hoje = new Date();
+        dataInput.value = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+        document.querySelector('input[name="emAtendimento"][value="sim"]').checked = true;
+
+        form.querySelectorAll('input[name="emAtendimento"]').forEach(function(radio) {
+          radio.addEventListener('change', function() {
+            var sim = document.querySelector('input[name="emAtendimento"][value="sim"]').checked;
+            dataWrap.classList.toggle('hidden', sim);
+            if (sim) {
+              var hoje = new Date();
+              dataInput.value = hoje.getFullYear() + '-' + String(hoje.getMonth() + 1).padStart(2, '0') + '-' + String(hoje.getDate()).padStart(2, '0');
+            } else {
+              dataInput.value = '';
+              if (datePickerAtendimento && typeof datePickerAtendimento.open === 'function') datePickerAtendimento.open();
+            }
+          });
+        });
+
+
+        function filtrarDiagnosticos(termo) {
+          if (!termo || !termo.trim()) return listaDiagnosticos;
+          var t = termo.toLowerCase().trim();
+          return listaDiagnosticos.filter(function(d) {
+            return (d || '').toLowerCase().includes(t);
+          });
+        }
+
+        function termoExisteNaLista(termo) {
+          if (!termo || !termo.trim()) return true;
+          var t = termo.trim().toLowerCase();
+          return listaDiagnosticos.some(function(d) { return (d || '').toLowerCase() === t; });
+        }
+
+        async function adicionarDiagnosticoALista(novoDiag) {
+          var txt = (novoDiag || '').trim();
+          if (!txt) return;
+          var t = txt.toLowerCase();
+          if (listaDiagnosticos.some(function(d) { return (d || '').toLowerCase() === t; })) return;
+          listaDiagnosticos.push(txt);
+          var ref = db.collection('config').doc('diagnosticos');
+          var doc = await ref.get();
+          var lista = (doc.exists && Array.isArray(doc.data()?.lista)) ? doc.data().lista.slice() : [];
+          if (!lista.some(function(d) { return (d || '').toLowerCase() === t; })) {
+            lista.push(txt);
+            await ref.set({ lista: lista }, { merge: true });
+          }
+        }
+
+        function renderDropdown(items, termo) {
+          var termoTrim = (termo || '').trim();
+          var mostraAdicionar = termoTrim && !termoExisteNaLista(termoTrim);
+          var html = '';
+          if (mostraAdicionar) {
+            var selNovo = diagnosticosSelecionados.some(function(d) { return (d || '').toLowerCase() === termoTrim.toLowerCase(); });
+            html += '<label class="atendimento-diagnostico-item atendimento-diagnostico-novo"><input type="checkbox" data-diag="' + (typeof escaparAttr === 'function' ? escaparAttr(termoTrim) : termoTrim.replace(/"/g, '&quot;')) + '" data-adicionar="1" ' + (selNovo ? 'checked' : '') + ' />+ Adicionar \'' + (typeof escaparHtml === 'function' ? escaparHtml(termoTrim) : termoTrim) + '\' à lista</label>';
+          }
+          if (items && items.length > 0) {
+            html += items.slice(0, 15).map(function(d) {
+              var sel = diagnosticosSelecionados.indexOf(d) >= 0;
+              return '<label class="atendimento-diagnostico-item"><input type="checkbox" data-diag="' + (typeof escaparAttr === 'function' ? escaparAttr(d) : d.replace(/"/g, '&quot;')) + '" ' + (sel ? 'checked' : '') + ' />' + (typeof escaparHtml === 'function' ? escaparHtml(d) : d) + '</label>';
+            }).join('');
+          }
+          if (!html) {
+            diagnosticoDropdown.classList.add('hidden');
+            diagnosticoDropdown.innerHTML = '';
+            return;
+          }
+          diagnosticoDropdown.innerHTML = html;
+          diagnosticoDropdown.classList.remove('hidden');
+        }
+
+        function renderSelecionados() {
+          diagnosticoSelecionados.innerHTML = diagnosticosSelecionados.map(function(d) {
+            return '<span class="atendimento-tag">' + (typeof escaparHtml === 'function' ? escaparHtml(d) : d) + ' <button type="button" class="atendimento-tag-remove" data-diag="' + (typeof escaparAttr === 'function' ? escaparAttr(d) : d.replace(/"/g, '&quot;')) + '" aria-label="Remover">&times;</button></span>';
+          }).join('');
+          diagnosticoSelecionados.querySelectorAll('.atendimento-tag-remove').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              var d = btn.dataset.diag;
+              diagnosticosSelecionados = diagnosticosSelecionados.filter(function(x) { return x !== d; });
+              renderSelecionados();
+              var termo = diagnosticoInput.value.trim();
+              renderDropdown(filtrarDiagnosticos(termo), termo);
+            });
+          });
+        }
+
+        diagnosticoInput.addEventListener('input', function() {
+          var termo = diagnosticoInput.value.trim();
+          renderDropdown(filtrarDiagnosticos(termo), termo);
+        });
+        diagnosticoInput.addEventListener('focus', function() {
+          var termo = diagnosticoInput.value.trim();
+          renderDropdown(filtrarDiagnosticos(termo || ''), termo);
+        });
+        diagnosticoInput.addEventListener('blur', function() {
+          setTimeout(function() {
+            diagnosticoDropdown.classList.add('hidden');
+          }, 200);
+        });
+
+        diagnosticoDropdown.addEventListener('change', function(e) {
+          if (!e.target.matches('input[type="checkbox"][data-diag]')) return;
+          var d = e.target.dataset.diag;
+          var ehNovo = e.target.dataset.adicionar === '1';
+          if (e.target.checked) {
+            if (diagnosticosSelecionados.indexOf(d) < 0) diagnosticosSelecionados.push(d);
+            if (ehNovo) {
+              listaDiagnosticos.push(d);
+              adicionarDiagnosticoALista(d);
+            }
+            diagnosticoInput.value = '';
+          } else {
+            diagnosticosSelecionados = diagnosticosSelecionados.filter(function(x) { return x !== d; });
+          }
+          renderSelecionados();
+          renderDropdown([], '');
+        });
+
+        function medicamentoTermoExiste(termo) {
+          if (!termo || !termo.trim()) return true;
+          var t = termo.trim().toLowerCase();
+          return listaMedicamentos.some(function(m) { return (m || '').toLowerCase() === t; });
+        }
+        async function medicamentoAdicionarALista(novo) {
+          var txt = (novo || '').trim();
+          if (!txt) return;
+          var t = txt.toLowerCase();
+          if (listaMedicamentos.some(function(m) { return (m || '').toLowerCase() === t; })) return;
+          listaMedicamentos.push(txt);
+          var ref = db.collection('config').doc('medicamentos');
+          var doc = await ref.get();
+          var lista = (doc.exists && Array.isArray(doc.data()?.lista)) ? doc.data().lista.slice() : [];
+          if (!lista.some(function(m) { return (m || '').toLowerCase() === t; })) { lista.push(txt); await ref.set({ lista: lista }, { merge: true }); }
+        }
+        function medicamentoFiltrar(termo) {
+          if (!termo || !termo.trim()) return listaMedicamentos;
+          var t = termo.toLowerCase().trim();
+          return listaMedicamentos.filter(function(m) { return (m || '').toLowerCase().includes(t); });
+        }
+        function medicamentoRenderDropdown(items, termo) {
+          var termoTrim = (termo || '').trim();
+          var mostraAdicionar = termoTrim && !medicamentoTermoExiste(termoTrim);
+          var html = '';
+          if (mostraAdicionar) {
+            var selNovo = medicamentosSelecionados.some(function(m) { return (m || '').toLowerCase() === termoTrim.toLowerCase(); });
+            html += '<label class="atendimento-diagnostico-item atendimento-diagnostico-novo"><input type="checkbox" data-med="' + (typeof escaparAttr === 'function' ? escaparAttr(termoTrim) : termoTrim.replace(/"/g, '&quot;')) + '" data-adicionar="1" ' + (selNovo ? 'checked' : '') + ' />+ Adicionar \'' + (typeof escaparHtml === 'function' ? escaparHtml(termoTrim) : termoTrim) + '\' à lista</label>';
+          }
+          if (items && items.length > 0) {
+            html += items.slice(0, 15).map(function(m) {
+              var sel = medicamentosSelecionados.indexOf(m) >= 0;
+              return '<label class="atendimento-diagnostico-item"><input type="checkbox" data-med="' + (typeof escaparAttr === 'function' ? escaparAttr(m) : m.replace(/"/g, '&quot;')) + '" ' + (sel ? 'checked' : '') + ' />' + (typeof escaparHtml === 'function' ? escaparHtml(m) : m) + '</label>';
+            }).join('');
+          }
+          if (!html) { medicamentoDropdown.classList.add('hidden'); medicamentoDropdown.innerHTML = ''; return; }
+          medicamentoDropdown.innerHTML = html; medicamentoDropdown.classList.remove('hidden');
+        }
+        function medicamentoRenderSelecionados() {
+          medicamentoSelecionados.innerHTML = medicamentosSelecionados.map(function(m) {
+            return '<span class="atendimento-tag">' + (typeof escaparHtml === 'function' ? escaparHtml(m) : m) + ' <button type="button" class="atendimento-tag-remove" data-med="' + (typeof escaparAttr === 'function' ? escaparAttr(m) : m.replace(/"/g, '&quot;')) + '" aria-label="Remover">&times;</button></span>';
+          }).join('');
+          medicamentoSelecionados.querySelectorAll('.atendimento-tag-remove').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+              medicamentosSelecionados = medicamentosSelecionados.filter(function(x) { return x !== btn.dataset.med; });
+medicamentoRenderSelecionados();
+          renderMedicamentoAlertas(medicamentosSelecionados);
+          medicamentoRenderDropdown(medicamentoFiltrar(medicamentoInput.value.trim()), medicamentoInput.value.trim());
+            });
+          });
+        }
+        medicamentoInput.addEventListener('input', function() { medicamentoRenderDropdown(medicamentoFiltrar(medicamentoInput.value.trim()), medicamentoInput.value.trim()); });
+        medicamentoInput.addEventListener('focus', function() { medicamentoRenderDropdown(medicamentoFiltrar(medicamentoInput.value.trim() || ''), medicamentoInput.value.trim()); });
+        medicamentoInput.addEventListener('blur', function() { setTimeout(function() { medicamentoDropdown.classList.add('hidden'); }, 200); });
+        medicamentoDropdown.addEventListener('change', function(e) {
+          if (!e.target.matches('input[type="checkbox"][data-med]')) return;
+          var m = e.target.dataset.med;
+          var ehNovo = e.target.dataset.adicionar === '1';
+          if (e.target.checked) {
+            if (medicamentosSelecionados.indexOf(m) < 0) medicamentosSelecionados.push(m);
+            if (ehNovo) { listaMedicamentos.push(m); medicamentoAdicionarALista(m); }
+            medicamentoInput.value = '';
+          } else { medicamentosSelecionados = medicamentosSelecionados.filter(function(x) { return x !== m; }); }
+          medicamentoRenderSelecionados();
+          renderMedicamentoAlertas(medicamentosSelecionados);
+          medicamentoRenderDropdown([], '');
+        });
+
+        var listaDispositivos = [];
+        var dispositivosSelecionados = [];
+        listarDispositivos().then(function(l) { listaDispositivos = l || []; });
+
+        function initDispositivos() {
+          var blocoWrap = document.getElementById('dispositivosBlocoWrap');
+          var devInput = document.getElementById('dispositivoInput');
+          var devDropdown = document.getElementById('dispositivoDropdown');
+          var devSelecionados = document.getElementById('dispositivoSelecionados');
+          var carteirinhaInput = document.getElementById('dispositivoCarteirinhaInput');
+          var carteirinhaDropzone = document.getElementById('dispositivoCarteirinhaDropzone');
+          var carteirinhaPreview = document.getElementById('dispositivoCarteirinhaPreview');
+          var lerBtn = document.getElementById('dispositivoLerCamposBtn');
+          var lerStatus = document.getElementById('dispositivoLerStatus');
+          var carteirinhaFile = null;
+
+          document.querySelectorAll('input[name="temDispositivo"]').forEach(function(r) {
+            r.addEventListener('change', function() {
+              var sim = document.querySelector('input[name="temDispositivo"][value="sim"]').checked;
+              blocoWrap.classList.toggle('hidden', !sim);
+            });
+          });
+
+          function dispFiltrar(termo) {
+            if (!termo || !termo.trim()) return listaDispositivos.slice(0, 15);
+            var t = termo.toLowerCase().trim();
+            return listaDispositivos.filter(function(d) { return (d || '').toLowerCase().includes(t); }).slice(0, 15);
+          }
+          function dispTermoExiste(termo) {
+            if (!termo || !termo.trim()) return true;
+            var t = termo.trim().toLowerCase();
+            return listaDispositivos.some(function(d) { return (d || '').toLowerCase() === t; });
+          }
+          async function dispAdicionarALista(novo) {
+            var txt = (novo || '').trim();
+            if (!txt) return;
+            var t = txt.toLowerCase();
+            if (listaDispositivos.some(function(d) { return (d || '').toLowerCase() === t; })) return;
+            listaDispositivos.push(txt);
+            var ref = db.collection('config').doc('dispositivos');
+            var doc = await ref.get();
+            var lista = (doc.exists && Array.isArray(doc.data()?.lista)) ? doc.data().lista.slice() : [];
+            if (!lista.some(function(d) { return (d || '').toLowerCase() === t; })) { lista.push(txt); await ref.set({ lista: lista }, { merge: true }); }
+          }
+          function dispRenderDropdown(termo) {
+            var items = dispFiltrar(termo || '');
+            var termoTrim = (termo || '').trim();
+            var mostraAdicionar = termoTrim && !dispTermoExiste(termoTrim);
+            var html = '';
+            if (mostraAdicionar) {
+              var selNovo = dispositivosSelecionados.some(function(d) { return (d || '').toLowerCase() === termoTrim.toLowerCase(); });
+              html += '<label class="atendimento-diagnostico-item atendimento-diagnostico-novo"><input type="checkbox" data-disp="' + (typeof escaparAttr === 'function' ? escaparAttr(termoTrim) : termoTrim.replace(/"/g, '&quot;')) + '" data-adicionar="1" ' + (selNovo ? 'checked' : '') + ' />+ Adicionar \'' + (typeof escaparHtml === 'function' ? escaparHtml(termoTrim) : termoTrim) + '\'</label>';
+            }
+            items.forEach(function(d) {
+              var sel = dispositivosSelecionados.indexOf(d) >= 0;
+              html += '<label class="atendimento-diagnostico-item"><input type="checkbox" data-disp="' + (typeof escaparAttr === 'function' ? escaparAttr(d) : d.replace(/"/g, '&quot;')) + '" ' + (sel ? 'checked' : '') + ' />' + (typeof escaparHtml === 'function' ? escaparHtml(d) : d) + '</label>';
+            });
+            if (!html) { devDropdown.classList.add('hidden'); devDropdown.innerHTML = ''; return; }
+            devDropdown.innerHTML = html;
+            devDropdown.classList.remove('hidden');
+          }
+          function dispRenderSelecionados() {
+            devSelecionados.innerHTML = dispositivosSelecionados.map(function(d) {
+              return '<span class="atendimento-tag">' + (typeof escaparHtml === 'function' ? escaparHtml(d) : d) + ' <button type="button" class="atendimento-tag-remove" data-disp="' + (typeof escaparAttr === 'function' ? escaparAttr(d) : d.replace(/"/g, '&quot;')) + '">&times;</button></span>';
+            }).join('');
+            devSelecionados.querySelectorAll('.atendimento-tag-remove').forEach(function(btn) {
+              btn.addEventListener('click', function() {
+                dispositivosSelecionados = dispositivosSelecionados.filter(function(x) { return x !== btn.dataset.disp; });
+                dispRenderSelecionados();
+                dispRenderDropdown(devInput.value);
+              });
+            });
+          }
+
+          devInput.addEventListener('input', function() { dispRenderDropdown(devInput.value); });
+          devInput.addEventListener('focus', function() { dispRenderDropdown(devInput.value || ''); });
+          devInput.addEventListener('blur', function() { setTimeout(function() { devDropdown.classList.add('hidden'); }, 200); });
+          devDropdown.addEventListener('change', function(e) {
+            if (!e.target.matches('input[type="checkbox"][data-disp]')) return;
+            var d = e.target.dataset.disp;
+            var ehNovo = e.target.dataset.adicionar === '1';
+            if (e.target.checked) {
+              if (dispositivosSelecionados.indexOf(d) < 0) dispositivosSelecionados.push(d);
+              if (ehNovo) { listaDispositivos.push(d); dispAdicionarALista(d); }
+              devInput.value = '';
+            } else { dispositivosSelecionados = dispositivosSelecionados.filter(function(x) { return x !== d; }); }
+            dispRenderSelecionados();
+            dispRenderDropdown('');
+          });
+
+          function setCarteirinhaFile(file) {
+            carteirinhaFile = file;
+            if (lerBtn) lerBtn.disabled = !carteirinhaFile;
+            if (carteirinhaPreview) {
+              if (!carteirinhaFile) { carteirinhaPreview.innerHTML = ''; return; }
+              var url = URL.createObjectURL(carteirinhaFile);
+              carteirinhaPreview.innerHTML = '<img src="' + url + '" alt="Carteirinha" class="dispositivos-carteirinha-img" />';
+            }
+          }
+          carteirinhaInput.addEventListener('change', function() {
+            var f = carteirinhaInput.files && carteirinhaInput.files[0];
+            setCarteirinhaFile(f || null);
+            carteirinhaInput.value = '';
+          });
+          carteirinhaDropzone.addEventListener('click', function() { carteirinhaInput.click(); });
+          carteirinhaDropzone.addEventListener('dragover', function(e) { e.preventDefault(); carteirinhaDropzone.classList.add('exame-dropzone-over'); });
+          carteirinhaDropzone.addEventListener('dragleave', function() { carteirinhaDropzone.classList.remove('exame-dropzone-over'); });
+          carteirinhaDropzone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            carteirinhaDropzone.classList.remove('exame-dropzone-over');
+            var f = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f && f.type && f.type.indexOf('image') === 0) setCarteirinhaFile(f);
+          });
+
+          lerBtn.addEventListener('click', function() {
+            if (!carteirinhaFile || lerBtn.disabled) return;
+            lerBtn.disabled = true;
+            if (lerStatus) lerStatus.textContent = 'Processando...';
+            var fabricanteEl = document.getElementById('dispositivoFabricante');
+            var modeloEl = document.getElementById('dispositivoModelo');
+            var numeroSerieEl = document.getElementById('dispositivoNumeroSerie');
+            var dataImplanteEl = document.getElementById('dispositivoDataImplante');
+            (function runOcr() {
+              if (typeof Tesseract === 'undefined') {
+                var s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                s.onload = function() { runOcr(); };
+                document.head.appendChild(s);
+                return;
+              }
+              Tesseract.recognize(carteirinhaFile, 'por', { logger: function(m) { if (m.status === 'recognizing text' && lerStatus) lerStatus.textContent = 'Lendo... ' + (m.progress * 100).toFixed(0) + '%'; } }).then(function(r) {
+                var texto = (r.data && r.data.text) || '';
+                var fabricantes = ['Medtronic', 'Abbott', 'Biotronik', 'Boston Scientific', 'MicroPort', 'St. Jude', 'SJM'];
+                for (var i = 0; i < fabricantes.length; i++) {
+                  if (texto.toLowerCase().indexOf(fabricantes[i].toLowerCase()) >= 0) {
+                    if (fabricanteEl && !fabricanteEl.value) fabricanteEl.value = fabricantes[i];
+                    break;
+                  }
+                }
+                var serieMatch = texto.match(/(?:serial|série|numero|n[º°])\s*:?\s*([A-Z0-9\-]{6,20})/i) || texto.match(/\b([A-Z]{2,4}\d{6,12})\b/);
+                if (serieMatch && numeroSerieEl && !numeroSerieEl.value) numeroSerieEl.value = serieMatch[1];
+                var dataMatch = texto.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/) || texto.match(/(\d{4})[\/\-](\d{2})[\/\-](\d{2})/);
+                if (dataMatch && dataImplanteEl && !dataImplanteEl.value) {
+                  if (dataMatch[1].length === 4) dataImplanteEl.value = dataMatch[3] + '/' + dataMatch[2] + '/' + dataMatch[1];
+                  else dataImplanteEl.value = dataMatch[1] + '/' + dataMatch[2] + '/' + dataMatch[3];
+                }
+                var modeloMatch = texto.match(/(?:modelo|model)\s*:?\s*([A-Za-z0-9\s\-]{3,30})/i);
+                if (modeloMatch && modeloEl && !modeloEl.value) modeloEl.value = modeloMatch[1].trim().substring(0, 50);
+                if (lerStatus) lerStatus.textContent = 'Concluído';
+                lerBtn.disabled = false;
+              }).catch(function(err) {
+                if (lerStatus) lerStatus.textContent = 'Erro: ' + (err.message || 'Falha no OCR');
+                lerBtn.disabled = false;
+              });
+            })();
+          });
+
+          window.dispositivosGetDados = function() {
+            return {
+              dispositivos: dispositivosSelecionados.slice(),
+              descricao: (document.getElementById('dispositivoDescricao')?.value || '').trim() || null,
+              carteirinhaFile: carteirinhaFile,
+              campos: {
+                fabricante: (document.getElementById('dispositivoFabricante')?.value || '').trim() || null,
+                modelo: (document.getElementById('dispositivoModelo')?.value || '').trim() || null,
+                numeroSerie: (document.getElementById('dispositivoNumeroSerie')?.value || '').trim() || null,
+                dataImplante: (document.getElementById('dispositivoDataImplante')?.value || '').trim() || null
+              }
+            };
+          };
+          window.dispositivosReset = function() {
+            dispositivosSelecionados = [];
+            dispRenderSelecionados();
+            setCarteirinhaFile(null);
+            document.querySelector('input[name="temDispositivo"][value="nao"]').checked = true;
+            blocoWrap.classList.add('hidden');
+            var descEl = document.getElementById('dispositivoDescricao');
+            var fabEl = document.getElementById('dispositivoFabricante');
+            var modEl = document.getElementById('dispositivoModelo');
+            var numEl = document.getElementById('dispositivoNumeroSerie');
+            var dataEl = document.getElementById('dispositivoDataImplante');
+            if (descEl) descEl.value = '';
+            if (fabEl) fabEl.value = '';
+            if (modEl) modEl.value = '';
+            if (numEl) numEl.value = '';
+            if (dataEl) dataEl.value = '';
+            if (lerStatus) lerStatus.textContent = '';
+            dispRenderDropdown('');
+          };
+        }
+
+        var listaTuss = [];
+        var tussPrincipal = null;
+        var tussSecundarios = [];
+        listarTussProcedimentos().then(function(l) {
+          listaTuss = l || [];
+          var pi = document.getElementById('tussPrincipalInput');
+          var si = document.getElementById('tussSecundariosInput');
+          if (pi && pi.value.trim()) pi.dispatchEvent(new Event('input', { bubbles: true }));
+          if (si && si.value.trim()) si.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
+        function initDesfecho() {
+          var seguimentoWrap = document.getElementById('desfechoSeguimentoWrap');
+          var cirurgiaWrap = document.getElementById('desfechoCirurgiaWrap');
+          var internacaoWrap = document.getElementById('desfechoInternacaoWrap');
+          var tussPrincipalInput = document.getElementById('tussPrincipalInput');
+          var tussPrincipalDropdown = document.getElementById('tussPrincipalDropdown');
+          var tussPrincipalEl = document.getElementById('tussPrincipalSelecionado');
+          var tussSecInput = document.getElementById('tussSecundariosInput');
+          var tussSecDropdown = document.getElementById('tussSecundariosDropdown');
+          var tussSecEl = document.getElementById('tussSecundariosSelecionados');
+
+          function mostrarBlocoDesfecho() {
+            var tipo = document.querySelector('input[name="desfechoTipo"]:checked')?.value || '';
+            seguimentoWrap.classList.add('hidden');
+            cirurgiaWrap.classList.add('hidden');
+            internacaoWrap.classList.add('hidden');
+            if (tipo === 'seguimento_amb') seguimentoWrap.classList.remove('hidden');
+            else if (tipo === 'cirurgia') cirurgiaWrap.classList.remove('hidden');
+            else if (tipo === 'internacao') internacaoWrap.classList.remove('hidden');
+          }
+
+          document.querySelectorAll('input[name="desfechoTipo"]').forEach(function(r) {
+            r.addEventListener('change', mostrarBlocoDesfecho);
+          });
+
+          function tussFormatar(item) { return item.codigo + ' - ' + item.descricao; }
+          function tussFiltrar(termo) {
+            if (!termo || !termo.trim()) return listaTuss.slice(0, 15);
+            var t = termo.toLowerCase().trim();
+            return listaTuss.filter(function(x) {
+              return (x.codigo || '').indexOf(t) >= 0 || (x.descricao || '').toLowerCase().indexOf(t) >= 0;
+            }).slice(0, 15);
+          }
+          function tussParseCustom(txt) {
+            var m = (txt || '').trim().match(/^(\d{8})\s*[-–]\s*(.+)$/);
+            return m ? { codigo: m[1], descricao: m[2].trim() } : null;
+          }
+
+          function tussRenderPrincipalDropdown(termo) {
+            var termoTrim = (termo || '').trim();
+            var custom = tussParseCustom(termoTrim);
+            var html = '';
+            if (custom && !listaTuss.some(function(x) { return x.codigo === custom.codigo; })) {
+              html += '<label class="atendimento-diagnostico-item atendimento-diagnostico-novo" data-tuss-codigo="' + (custom.codigo || '').replace(/"/g, '&quot;') + '" data-tuss-desc="' + (custom.descricao || '').replace(/"/g, '&quot;') + '"><input type="radio" name="tussPrincipalSel" />+ Usar ' + (typeof escaparHtml === 'function' ? escaparHtml(custom.codigo + ' - ' + custom.descricao) : custom.codigo + ' - ' + custom.descricao) + '</label>';
+            }
+            tussFiltrar(termoTrim).forEach(function(x) {
+              var label = tussFormatar(x);
+              html += '<label class="atendimento-diagnostico-item" data-tuss-codigo="' + (x.codigo || '').replace(/"/g, '&quot;') + '" data-tuss-desc="' + (x.descricao || '').replace(/"/g, '&quot;') + '"><input type="radio" name="tussPrincipalSel" />' + (typeof escaparHtml === 'function' ? escaparHtml(label) : label) + '</label>';
+            });
+            if (!html) { tussPrincipalDropdown.classList.add('hidden'); tussPrincipalDropdown.innerHTML = ''; return; }
+            tussPrincipalDropdown.innerHTML = html;
+            tussPrincipalDropdown.classList.remove('hidden');
+          }
+
+          tussPrincipalInput.addEventListener('input', function() { tussRenderPrincipalDropdown(tussPrincipalInput.value); });
+          tussPrincipalInput.addEventListener('focus', function() { tussRenderPrincipalDropdown(tussPrincipalInput.value || ''); });
+          tussPrincipalInput.addEventListener('blur', function() { setTimeout(function() { tussPrincipalDropdown.classList.add('hidden'); }, 200); });
+          tussPrincipalDropdown.addEventListener('change', function(e) {
+            if (!e.target.matches('input[name="tussPrincipalSel"]') || !e.target.checked) return;
+            var label = e.target.closest('label');
+            if (!label) return;
+            var codigo = label.dataset.tussCodigo;
+            var desc = label.dataset.tussDesc;
+            tussPrincipal = { codigo: codigo, descricao: desc };
+            tussPrincipalEl.innerHTML = '<span class="atendimento-tag tuss-tag-principal">' + (typeof escaparHtml === 'function' ? escaparHtml(codigo + ' - ' + desc) : codigo + ' - ' + desc) + ' <button type="button" class="atendimento-tag-remove" data-action="tuss-clear-principal">&times;</button></span>';
+            tussPrincipalEl.querySelector('[data-action="tuss-clear-principal"]')?.addEventListener('click', function() {
+              tussPrincipal = null;
+              tussPrincipalEl.innerHTML = '';
+              tussPrincipalInput.value = '';
+            });
+            tussPrincipalInput.value = '';
+            tussPrincipalDropdown.classList.add('hidden');
+          });
+
+          function tussSecEhSelecionado(item) {
+            return tussSecundarios.some(function(x) { return x.codigo === item.codigo; });
+          }
+          function tussRenderSecDropdown(termo) {
+            var termoTrim = (termo || '').trim();
+            var custom = tussParseCustom(termoTrim);
+            var html = '';
+            if (custom && !listaTuss.some(function(x) { return x.codigo === custom.codigo; }) && !tussSecundarios.some(function(x) { return x.codigo === custom.codigo; })) {
+              html += '<label class="atendimento-diagnostico-item atendimento-diagnostico-novo"><input type="checkbox" data-tuss-codigo="' + (custom.codigo || '').replace(/"/g, '&quot;') + '" data-tuss-desc="' + (custom.descricao || '').replace(/"/g, '&quot;') + '" />+ Adicionar ' + (typeof escaparHtml === 'function' ? escaparHtml(custom.codigo + ' - ' + custom.descricao) : custom.codigo + ' - ' + custom.descricao) + '</label>';
+            }
+            tussFiltrar(termoTrim).forEach(function(x) {
+              var sel = tussSecEhSelecionado(x);
+              html += '<label class="atendimento-diagnostico-item"><input type="checkbox" data-tuss-codigo="' + (x.codigo || '').replace(/"/g, '&quot;') + '" data-tuss-desc="' + (x.descricao || '').replace(/"/g, '&quot;') + '" ' + (sel ? 'checked' : '') + ' />' + (typeof escaparHtml === 'function' ? escaparHtml(tussFormatar(x)) : tussFormatar(x)) + '</label>';
+            });
+            if (!html) { tussSecDropdown.classList.add('hidden'); tussSecDropdown.innerHTML = ''; return; }
+            tussSecDropdown.innerHTML = html;
+            tussSecDropdown.classList.remove('hidden');
+          }
+          function tussSecRenderSelecionados() {
+            tussSecEl.innerHTML = tussSecundarios.map(function(x) {
+              var label = x.codigo + ' - ' + x.descricao;
+              return '<span class="atendimento-tag">' + (typeof escaparHtml === 'function' ? escaparHtml(label) : label) + ' <button type="button" class="atendimento-tag-remove" data-tuss-codigo="' + (x.codigo || '').replace(/"/g, '&quot;') + '">&times;</button></span>';
+            }).join('');
+            tussSecEl.querySelectorAll('.atendimento-tag-remove').forEach(function(btn) {
+              btn.addEventListener('click', function() {
+                tussSecundarios = tussSecundarios.filter(function(y) { return y.codigo !== btn.dataset.tussCodigo; });
+                tussSecRenderSelecionados();
+                tussRenderSecDropdown(tussSecInput.value);
+              });
+            });
+          }
+
+          tussSecInput.addEventListener('input', function() { tussRenderSecDropdown(tussSecInput.value); });
+          tussSecInput.addEventListener('focus', function() { tussRenderSecDropdown(tussSecInput.value || ''); });
+          tussSecInput.addEventListener('blur', function() { setTimeout(function() { tussSecDropdown.classList.add('hidden'); }, 200); });
+          tussSecDropdown.addEventListener('change', function(e) {
+            if (!e.target.matches('input[type="checkbox"][data-tuss-codigo]')) return;
+            var codigo = e.target.dataset.tussCodigo;
+            var desc = e.target.dataset.tussDesc;
+            if (e.target.checked) {
+              if (!tussSecundarios.some(function(x) { return x.codigo === codigo; })) tussSecundarios.push({ codigo: codigo, descricao: desc });
+              tussSecInput.value = '';
+            } else {
+              tussSecundarios = tussSecundarios.filter(function(x) { return x.codigo !== codigo; });
+            }
+            tussSecRenderSelecionados();
+            tussRenderSecDropdown('');
+          });
+        }
+
+        function initResumoAtendimento() {
+          var previewEl = document.getElementById('resumoAtendimentoPreview');
+          var refInput = document.getElementById('resumoReferenciaInput');
+          var gerarBtn = document.getElementById('resumoGerarBtn');
+
+          function labelTipoAtend(v) {
+            var map = { consulta_amb: 'Consulta Ambulatorial', visita_hosp: 'Visita Hospitalar', resposta_parecer: 'Resposta de Parecer' };
+            return map[v] || v || '—';
+          }
+          function labelPrazo(dias) {
+            var map = { 7: '7 dias', 15: '15 dias', 30: '1 mês', 60: '2 meses', 90: '3 meses', 180: '6 meses', 365: '1 ano' };
+            return map[dias] || dias ? dias + ' dias' : '—';
+          }
+
+          function atualizarPreview() {
+            var tipoAtend = tipoSelect?.value?.trim();
+            var dataVal = dataInput?.value?.trim();
+            var resumo = (document.getElementById('atendimentoResumo')?.value || '').trim();
+            var dataBr = dataVal && formatarDataBr ? formatarDataBr(dataVal) : (dataVal || '—');
+            var html = '<div class="resumo-preview-linha"><strong>Tipo:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(labelTipoAtend(tipoAtend)) : labelTipoAtend(tipoAtend)) + '</div>';
+            html += '<div class="resumo-preview-linha"><strong>Data:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(dataBr) : dataBr) + '</div>';
+            if (resumo) html += '<div class="resumo-preview-linha"><strong>Resumo do caso:</strong><div class="resumo-preview-texto">' + (typeof escaparHtml === 'function' ? escaparHtml(resumo) : resumo) + '</div></div>';
+            var med = medicamentosSelecionados && medicamentosSelecionados.length ? medicamentosSelecionados.join(', ') : 'Nenhum';
+            html += '<div class="resumo-preview-linha"><strong>Medicamentos:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(med) : med) + '</div>';
+            var diag = diagnosticosSelecionados && diagnosticosSelecionados.length ? diagnosticosSelecionados.join(', ') : 'Nenhum';
+            html += '<div class="resumo-preview-linha"><strong>Diagnósticos:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(diag) : diag) + '</div>';
+            var temDisp = document.querySelector('input[name="temDispositivo"][value="sim"]')?.checked;
+            var dispTxt = 'Nenhum';
+            if (temDisp && typeof window.dispositivosGetDados === 'function') {
+              var d = window.dispositivosGetDados();
+              dispTxt = d.dispositivos && d.dispositivos.length ? d.dispositivos.join(', ') : 'Não especificado';
+            }
+            html += '<div class="resumo-preview-linha"><strong>Dispositivos:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(dispTxt) : dispTxt) + '</div>';
+            var desfTipo = document.querySelector('input[name="desfechoTipo"]:checked')?.value;
+            var desfTxt = 'Não definido';
+            if (desfTipo === 'seguimento_amb') {
+              var p = parseInt(document.getElementById('desfechoPrazo')?.value, 10);
+              desfTxt = 'Retorno em ' + labelPrazo(p);
+            } else if (desfTipo === 'cirurgia') {
+              desfTxt = tussPrincipal ? 'Cirurgia: ' + (tussPrincipal.codigo + ' - ' + tussPrincipal.descricao) : 'Cirurgia (procedimento não selecionado)';
+            } else if (desfTipo === 'internacao') {
+              var obs = (document.getElementById('desfechoInternacaoObs')?.value || '').trim();
+              desfTxt = 'Acompanhamento internação' + (obs ? ': ' + obs : '');
+            }
+            html += '<div class="resumo-preview-linha"><strong>Desfecho:</strong> ' + (typeof escaparHtml === 'function' ? escaparHtml(desfTxt) : desfTxt) + '</div>';
+            previewEl.innerHTML = html || '<span class="resumo-preview-vazio">Preencha o formulário e clique em "Gerar a partir do formulário".</span>';
+          }
+
+          function gerarTextoReferencia() {
+            var partes = [];
+            var tipoAtend = tipoSelect?.value?.trim();
+            var dataVal = dataInput?.value?.trim();
+            var resumo = (document.getElementById('atendimentoResumo')?.value || '').trim();
+            var dataBr = dataVal && formatarDataBr ? formatarDataBr(dataVal) : (dataVal || '');
+            partes.push('[Atendimento: ' + labelTipoAtend(tipoAtend) + (dataBr ? ' em ' + dataBr : '') + ']');
+            if (resumo) partes.push('Caso: ' + resumo);
+            if (medicamentosSelecionados && medicamentosSelecionados.length) partes.push('Medicamentos: ' + medicamentosSelecionados.join(', '));
+            if (diagnosticosSelecionados && diagnosticosSelecionados.length) partes.push('Diagnósticos: ' + diagnosticosSelecionados.join(', '));
+            var temDisp = document.querySelector('input[name="temDispositivo"][value="sim"]')?.checked;
+            if (temDisp && typeof window.dispositivosGetDados === 'function') {
+              var d = window.dispositivosGetDados();
+              if (d.dispositivos && d.dispositivos.length) partes.push('Dispositivos: ' + d.dispositivos.join(', '));
+            }
+            var desfTipo = document.querySelector('input[name="desfechoTipo"]:checked')?.value;
+            if (desfTipo === 'seguimento_amb') {
+              var p = parseInt(document.getElementById('desfechoPrazo')?.value, 10);
+              partes.push('Desfecho: Retorno em ' + labelPrazo(p));
+            } else if (desfTipo === 'cirurgia' && tussPrincipal) {
+              partes.push('Desfecho: Orienta cirurgia - ' + tussPrincipal.descricao);
+            } else if (desfTipo === 'internacao') {
+              var obs = (document.getElementById('desfechoInternacaoObs')?.value || '').trim();
+              partes.push('Desfecho: Acompanhamento internação' + (obs ? ' - ' + obs : ''));
+            }
+            return partes.join(' | ');
+          }
+
+          gerarBtn.addEventListener('click', function() {
+            atualizarPreview();
+            var txt = gerarTextoReferencia();
+            if (refInput) refInput.value = txt;
+            previewEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+
+          window.resumoAtendimentoReset = function() {
+            if (refInput) refInput.value = '';
+            if (previewEl) previewEl.innerHTML = '<span class="resumo-preview-vazio">Preencha o formulário e clique em "Gerar a partir do formulário".</span>';
+          };
+
+          var camposResumo = ['atendimentoResumo', 'atendimentoTipo', 'atendimentoData', 'desfechoPrazo', 'desfechoInternacaoObs'];
+          camposResumo.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('blur', atualizarPreview);
+          });
+          atualizarPreview();
+        }
+
+        function initExamesUpload() {
+          var blocos = document.querySelectorAll('.exame-bloco');
+          blocos.forEach(function(bloco) {
+            var tipoExame = bloco.dataset.exame;
+            var fileInput = bloco.querySelector('.exame-file-input');
+            var dropzone = bloco.querySelector('.exame-dropzone');
+            var previews = bloco.querySelector('.exame-previews');
+            var lerBtn = bloco.querySelector('.exame-ler-campos-btn');
+            var lerStatus = bloco.querySelector('.exame-ler-status');
+            var descTextarea = bloco.querySelector('.exame-descricao');
+            var ecgInterpretBtn = bloco.querySelector('.exame-ecg-interpretar-btn');
+            var ecgResultado = bloco.querySelector('.exame-ecg-resultado');
+            var arquivos = [];
+
+            function addArquivos(files) {
+              for (var i = 0; i < files.length; i++) {
+                if (files[i] && files[i].type && files[i].type.indexOf('image') === 0) arquivos.push(files[i]);
+              }
+              renderPreviews();
+              if (lerBtn) lerBtn.disabled = arquivos.length === 0;
+              if (ecgInterpretBtn) ecgInterpretBtn.disabled = arquivos.length === 0;
+            }
+
+            function removeArquivo(idx) {
+              arquivos.splice(idx, 1);
+              renderPreviews();
+              if (lerBtn) lerBtn.disabled = arquivos.length === 0;
+              if (ecgInterpretBtn) ecgInterpretBtn.disabled = arquivos.length === 0;
+            }
+
+            function renderPreviews() {
+              previews.innerHTML = arquivos.map(function(f, i) {
+                var nome = (f.name || 'foto').substring(0, 30);
+                return '<span class="exame-preview-tag">' + (typeof escaparHtml === 'function' ? escaparHtml(nome) : nome) + ' <button type="button" class="exame-preview-remove" data-idx="' + i + '">&times;</button></span>';
+              }).join('');
+              previews.querySelectorAll('.exame-preview-remove').forEach(function(btn) {
+                btn.addEventListener('click', function() { removeArquivo(parseInt(btn.dataset.idx, 10)); });
+              });
+              bloco.dataset.arquivosCount = arquivos.length;
+            }
+
+            function runOcrExame(file, callback) {
+              if (typeof Tesseract === 'undefined') {
+                var s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                s.onload = function() { runOcrExame(file, callback); };
+                document.head.appendChild(s);
+                return;
+              }
+              Tesseract.recognize(file, 'por', { logger: function(m) { if (m.status === 'recognizing text' && lerStatus) lerStatus.textContent = 'Lendo... ' + (m.progress * 100).toFixed(0) + '%'; } })
+                .then(function(r) { callback(null, (r.data && r.data.text) || ''); })
+                .catch(function(err) { callback(err || new Error('Falha no OCR')); });
+            }
+
+            if (lerBtn && descTextarea) {
+              lerBtn.addEventListener('click', function() {
+                if (!arquivos.length || lerBtn.disabled) return;
+                var file = arquivos[0];
+                lerBtn.disabled = true;
+                if (lerStatus) lerStatus.textContent = 'Processando...';
+                runOcrExame(file, function(err, texto) {
+                  if (err) {
+                    if (lerStatus) lerStatus.textContent = 'Erro: ' + (err.message || 'Falha');
+                    lerBtn.disabled = false;
+                    return;
+                  }
+                  var atual = (descTextarea.value || '').trim();
+                  descTextarea.value = atual ? atual + '\n\n' + (texto || '').trim() : (texto || '').trim();
+                  if (lerStatus) lerStatus.textContent = 'Concluído';
+                  lerBtn.disabled = false;
+                });
+              });
+            }
+
+            if (ecgInterpretBtn && ecgResultado && tipoExame === 'eletrocardiograma') {
+              ecgInterpretBtn.addEventListener('click', function() {
+                if (!arquivos.length || ecgInterpretBtn.disabled) return;
+                var file = arquivos[0];
+                ecgInterpretBtn.disabled = true;
+                ecgResultado.textContent = 'Processando...';
+                runOcrExame(file, function(err, texto) {
+                  if (err) {
+                    ecgResultado.textContent = 'Erro: ' + (err.message || 'Falha ao processar');
+                    ecgInterpretBtn.disabled = false;
+                    return;
+                  }
+                  var txt = (texto || '').trim();
+                  ecgResultado.textContent = txt ? txt.substring(0, 1500) : '(Nenhum texto extraído do traçado)';
+                  ecgInterpretBtn.disabled = false;
+                });
+              });
+            }
+
+            fileInput.addEventListener('change', function() {
+              addArquivos(Array.from(fileInput.files || []));
+              fileInput.value = '';
+            });
+
+            dropzone.addEventListener('click', function() { fileInput.click(); });
+            dropzone.addEventListener('dragover', function(e) { e.preventDefault(); dropzone.classList.add('exame-dropzone-over'); });
+            dropzone.addEventListener('dragleave', function() { dropzone.classList.remove('exame-dropzone-over'); });
+            dropzone.addEventListener('drop', function(e) {
+              e.preventDefault();
+              dropzone.classList.remove('exame-dropzone-over');
+              addArquivos(Array.from(e.dataTransfer.files || []));
+            });
+
+            bloco.exameArquivos = function() { return arquivos.slice(); };
+            bloco.exameLimpar = function() { arquivos.length = 0; renderPreviews(); if (lerBtn) lerBtn.disabled = true; if (ecgInterpretBtn) ecgInterpretBtn.disabled = true; if (lerStatus) lerStatus.textContent = ''; if (ecgResultado) ecgResultado.textContent = ''; };
+          });
+        }
+
+        function coletarDadosExames() {
+          var exames = {};
+          document.querySelectorAll('.exame-bloco').forEach(function(bloco) {
+            var tipo = bloco.dataset.exame;
+            var desc = (bloco.querySelector('.exame-descricao')?.value || '').trim();
+            var arq = bloco.exameArquivos ? bloco.exameArquivos() : [];
+            exames[tipo] = { descricao: desc || null, arquivos: arq };
+          });
+          return exames;
+        }
+
+        async function uploadExamesParaStorage(atendimentoId, dadosExames) {
+          var storage = firebase.storage();
+          var examesEnviados = {};
+          for (var tipo in dadosExames) {
+            var d = dadosExames[tipo];
+            if (!d.arquivos || d.arquivos.length === 0) {
+              examesEnviados[tipo] = { descricao: d.descricao, arquivos: [], textoExtraido: null };
+              continue;
+            }
+            var urls = [];
+            for (var i = 0; i < d.arquivos.length; i++) {
+              var f = d.arquivos[i];
+              var ext = (f.name || '').split('.').pop() || 'jpg';
+              var path = 'pacientes/' + pacienteId + '/atendimentos/' + atendimentoId + '/exames/' + tipo + '/' + Date.now() + '_' + i + '.' + ext;
+              var ref = storage.ref(path);
+              await ref.put(f);
+              var url = await ref.getDownloadURL();
+              urls.push({ url: url, nome: f.name || 'foto' });
+            }
+            examesEnviados[tipo] = { descricao: d.descricao, arquivos: urls, textoExtraido: null, interpretacaoEcg: tipo === 'eletrocardiograma' ? null : undefined };
+          }
+          return examesEnviados;
+        }
+
+        form.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          if (!salvarBtn) return;
+          var tipoAtend = tipoSelect?.value?.trim();
+          var emAtend = document.querySelector('input[name="emAtendimento"]:checked')?.value === 'sim';
+          var dataVal = dataInput?.value?.trim();
+          var resumo = (document.getElementById('atendimentoResumo')?.value || '').trim();
+          if (!tipoAtend) {
+            if (msgBox) { msgBox.textContent = 'Selecione o tipo de atendimento.'; msgBox.className = 'message-box message-error'; msgBox.classList.remove('hidden'); }
+            return;
+          }
+          salvarBtn.disabled = true;
+          salvarBtn.textContent = 'Salvando...';
+          if (msgBox) msgBox.classList.add('hidden');
+          try {
+            var dadosExames = coletarDadosExames();
+            var ref = db.collection('pacientes').doc(pacienteId).collection('atendimentos').doc();
+            var atendimentoId = ref.id;
+            var examesData = await uploadExamesParaStorage(atendimentoId, dadosExames);
+
+            var dispositivosData = null;
+            if (document.querySelector('input[name="temDispositivo"][value="sim"]')?.checked && typeof window.dispositivosGetDados === 'function') {
+              var dispDados = window.dispositivosGetDados();
+              var carteirinhaUrl = null;
+              if (dispDados.carteirinhaFile) {
+                var storage = firebase.storage();
+                var ext = (dispDados.carteirinhaFile.name || '').split('.').pop() || 'jpg';
+                var path = 'pacientes/' + pacienteId + '/atendimentos/' + atendimentoId + '/dispositivos/carteirinha_' + Date.now() + '.' + ext;
+                var storRef = storage.ref(path);
+                await storRef.put(dispDados.carteirinhaFile);
+                carteirinhaUrl = await storRef.getDownloadURL();
+              }
+              dispositivosData = {
+                dispositivos: dispDados.dispositivos,
+                descricao: dispDados.descricao,
+                carteirinha: carteirinhaUrl ? { url: carteirinhaUrl } : null,
+                campos: dispDados.campos
+              };
+            }
+
+            var desfechoTipo = document.querySelector('input[name="desfechoTipo"]:checked')?.value || null;
+            var desfecho = null;
+            if (desfechoTipo === 'seguimento_amb') {
+              var prazoDias = parseInt(document.getElementById('desfechoPrazo')?.value, 10);
+              var lembreteCrm = document.getElementById('desfechoLembreteCrm')?.checked;
+              desfecho = {
+                tipo: 'seguimento_amb',
+                prazoDias: isNaN(prazoDias) ? null : prazoDias,
+                lembreteRevisao: !!lembreteCrm
+              };
+              if (lembreteCrm && prazoDias && prazoDias > 0) {
+                var dBase = dataVal ? new Date(dataVal + 'T12:00:00') : new Date();
+                var dRevisao = new Date(dBase);
+                dRevisao.setDate(dRevisao.getDate() + prazoDias);
+                await db.collection('lembretes_revisao').add({
+                  pacienteId: pacienteId,
+                  atendimentoId: atendimentoId,
+                  prazoDias: prazoDias,
+                  dataPrevista: dRevisao.toISOString().slice(0, 10),
+                  criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+                  userId: auth.currentUser?.uid,
+                  status: 'pendente'
+                });
+              }
+            } else if (desfechoTipo === 'cirurgia') {
+              desfecho = {
+                tipo: 'cirurgia',
+                procedimentoPrincipal: tussPrincipal ? { codigo: tussPrincipal.codigo, descricao: tussPrincipal.descricao } : null,
+                procedimentosSecundarios: tussSecundarios.slice()
+              };
+            } else if (desfechoTipo === 'internacao') {
+              var obsIntern = (document.getElementById('desfechoInternacaoObs')?.value || '').trim();
+              desfecho = { tipo: 'internacao', observacoes: obsIntern || null };
+            }
+
+            var resumoRef = (document.getElementById('resumoReferenciaInput')?.value || '').trim();
+            var localVal = null;
+            var localSelect = document.getElementById('atendimentoLocal');
+            var localOutro = document.getElementById('atendimentoLocalOutro');
+            if (localSelect && localSelect.value) {
+              localVal = localSelect.value === '__outro__' ? ((localOutro && localOutro.value) || '').trim() || null : localSelect.value;
+            }
+            await ref.set({
+              tipoAtendimento: tipoAtend,
+              local: localVal,
+              emAtendimento: emAtend,
+              dataAtendimento: dataVal || null,
+              resumoCaso: resumo || null,
+              medicamentos: medicamentosSelecionados.slice(),
+              diagnosticos: diagnosticosSelecionados.slice(),
+              dispositivos: dispositivosData,
+              exames: examesData,
+              desfecho: desfecho,
+              resumoReferencia: resumoRef || null,
+              criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+              userId: auth.currentUser?.uid
+            });
+            if (msgBox) { msgBox.textContent = 'Atendimento salvo com sucesso!'; msgBox.className = 'message-box message-success'; msgBox.classList.remove('hidden'); }
+            form.reset();
+            medicamentosSelecionados = [];
+            medicamentoRenderSelecionados();
+            renderMedicamentoAlertas([]);
+            diagnosticosSelecionados = [];
+            renderSelecionados();
+            tussPrincipal = null;
+            tussSecundarios = [];
+            var tussPEl = document.getElementById('tussPrincipalSelecionado');
+            var tussSEl = document.getElementById('tussSecundariosSelecionados');
+            if (tussPEl) tussPEl.innerHTML = '';
+            if (tussSEl) tussSEl.innerHTML = '';
+            var prazoEl = document.getElementById('desfechoPrazo');
+            var lembreteEl = document.getElementById('desfechoLembreteCrm');
+            var obsEl = document.getElementById('desfechoInternacaoObs');
+            if (prazoEl) prazoEl.value = '';
+            if (lembreteEl) lembreteEl.checked = false;
+            if (obsEl) obsEl.value = '';
+            document.querySelectorAll('input[name="desfechoTipo"]').forEach(function(r) { r.checked = false; });
+            var sw = document.getElementById('desfechoSeguimentoWrap');
+            var cw = document.getElementById('desfechoCirurgiaWrap');
+            var iw = document.getElementById('desfechoInternacaoWrap');
+            if (sw) sw.classList.add('hidden');
+            if (cw) cw.classList.add('hidden');
+            if (iw) iw.classList.add('hidden');
+            if (typeof window.dispositivosReset === 'function') window.dispositivosReset();
+            if (typeof window.resumoAtendimentoReset === 'function') window.resumoAtendimentoReset();
+            document.querySelectorAll('.exame-bloco').forEach(function(b) { if (b.exameLimpar) b.exameLimpar(); });
+            document.querySelectorAll('.exame-descricao').forEach(function(t) { t.value = ''; });
+            dataInput.value = new Date().toISOString().slice(0, 10);
+            document.querySelector('input[name="emAtendimento"][value="sim"]').checked = true;
+            dataWrap.classList.add('hidden');
+            var locSel = document.getElementById('atendimentoLocal');
+            var locOut = document.getElementById('atendimentoLocalOutro');
+            if (locSel) { locSel.value = ''; }
+            if (locOut) { locOut.value = ''; locOut.classList.add('hidden'); }
+          } catch (err) {
+            if (msgBox) { msgBox.textContent = err.message || 'Erro ao salvar.'; msgBox.className = 'message-box message-error'; msgBox.classList.remove('hidden'); }
+          }
+          salvarBtn.disabled = false;
+          salvarBtn.textContent = 'Salvar atendimento';
+        });
+      }
+
+      function carregarPaciente() {
+        db.collection('pacientes').doc(pacienteId).get()
+          .then(function(doc) {
+            if (!doc.exists) {
+              hideLoadingMostrarLayout(false);
+              nomeEl.textContent = 'Paciente não encontrado';
+              sexoEl.textContent = '—';
+              dataNascEl.textContent = '—';
+              idadeEl.textContent = '—';
+              prontEl.textContent = 'Pront. —';
+              if (voltarSoWrap) voltarSoWrap.classList.remove('hidden');
+              return;
+            }
+            const p = doc.data();
+            const dataISO = p.dataNascimento || '';
+            const idade = calcularIdade(dataISO);
+            const idadeStr = idade !== null ? idade + ' ' + (idade === 1 ? 'ano' : 'anos') : '—';
+            const prontStr = 'Pront. ' + formatarNumeroProntuario(p.numeroProntuario != null ? p.numeroProntuario : pacienteId);
+
+            if (p.nomeSocial) {
+              hideLoadingMostrarLayout(true);
+              if (nomeSocialEl) nomeSocialEl.textContent = p.nomeSocial;
+              if (nomeRegistralEl) nomeRegistralEl.textContent = p.nome || 'Sem nome';
+              if (generoEl) generoEl.textContent = labelGenero(p.genero);
+              if (sexoEl2) sexoEl2.textContent = labelSexo(p.sexo);
+              if (dataNascEl2) dataNascEl2.textContent = formatarDataBr(dataISO);
+              if (idadeEl2) idadeEl2.textContent = idadeStr;
+              if (prontEl2) prontEl2.textContent = prontStr;
+            } else {
+              hideLoadingMostrarLayout(false);
+              nomeEl.textContent = p.nome || 'Sem nome';
+              sexoEl.textContent = labelSexo(p.sexo);
+              dataNascEl.textContent = formatarDataBr(dataISO);
+              idadeEl.textContent = idadeStr;
+              prontEl.textContent = prontStr;
+            }
+            if (tipo === 'atendimento' && formWrap && voltarSoWrap) {
+              formWrap.classList.remove('hidden');
+              voltarSoWrap.classList.add('hidden');
+              initFormAtendimento();
+            } else if (voltarSoWrap) {
+              voltarSoWrap.classList.remove('hidden');
+            }
+          })
+          .catch(function(err) {
+            console.error('[Prontuário] Erro ao carregar:', err);
+            hideLoadingMostrarLayout(false);
+            nomeEl.textContent = 'Erro ao carregar dados do paciente';
+            sexoEl.textContent = '—';
+            dataNascEl.textContent = '—';
+            idadeEl.textContent = '—';
+            prontEl.textContent = 'Pront. —';
+            var hint = document.createElement('p');
+            hint.className = 'prontuario-erro-hint';
+            hint.textContent = err.code === 'permission-denied' ? 'Faça login na página principal e tente novamente.' : (err.message || 'Verifique sua conexão.');
+            var content = document.getElementById('prontuarioApp')?.querySelector('.prontuario-content');
+            if (content) content.insertBefore(hint, content.firstChild);
+          });
+      }
+
+      var auth = firebase.auth();
+      var sessaoVerificada = false;
+      function mostrarSessaoExpirada() {
+        if (sessaoVerificada) return;
+        sessaoVerificada = true;
+        hideLoadingMostrarLayout(false);
+        nomeEl.textContent = 'Sessão não autenticada';
+        sexoEl.textContent = '—';
+        dataNascEl.textContent = '—';
+        idadeEl.textContent = '—';
+        prontEl.textContent = 'Pront. —';
+        if (voltarSoWrap) voltarSoWrap.classList.remove('hidden');
+        var hint = document.createElement('p');
+        hint.className = 'prontuario-erro-hint';
+        hint.textContent = 'Faça login na página principal e abra o atendimento novamente.';
+        var content = document.getElementById('prontuarioApp')?.querySelector('.prontuario-content');
+        if (content) content.insertBefore(hint, content.firstChild);
+      }
+      if (auth.currentUser) {
+        carregarPaciente();
+      } else {
+        var timeoutRestauracao = setTimeout(function() {
+          timeoutRestauracao = null;
+          if (!auth.currentUser) mostrarSessaoExpirada();
+        }, 1500);
+        auth.onAuthStateChanged(function(user) {
+          if (user) {
+            if (timeoutRestauracao) { clearTimeout(timeoutRestauracao); timeoutRestauracao = null; }
+            document.querySelectorAll('.prontuario-erro-hint').forEach(function(h) { h.remove(); });
+            carregarPaciente();
+          } else if (timeoutRestauracao) {
+            /* Aguardar timeout: Firebase pode ainda estar restaurando a sessão (W3/hosts lentos). */
+          } else {
+            mostrarSessaoExpirada();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/**
+ * Dashboard - conteúdo principal e cards
+ */
+
+.main-dashboard {
+  flex: 1;
+  max-width: 56rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+
+#dashboardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.dashboard-card {
+  background: var(--white);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--slate-200);
+  padding: 1.5rem;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.dashboard-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-subtitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-text {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  margin-bottom: 1rem;
+}
+
+.dashboard-text:last-child {
+  margin-bottom: 0;
+}
+
+.relatorio-status {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--slate-500);
+}
+
+.relatorio-status.hidden {
+  display: none !important;
+}
+
+.relatorio-status.success {
+  color: var(--emerald-700);
+}
+
+.relatorio-status.error {
+  color: var(--red-700);
+}

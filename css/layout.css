@@ -1,0 +1,264 @@
+/**
+ * Layout: header, sidebar, main, páginas de auth
+ */
+
+/* === Header === */
+.app-header {
+  background-color: var(--navy-900);
+  color: var(--white);
+  padding: 1rem;
+  box-shadow: var(--shadow-lg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@media (min-width: 640px) {
+  .app-header {
+    padding: 1.25rem;
+  }
+}
+
+.header-inner {
+  max-width: 56rem;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.header-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .header-logo {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.header-logo svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--white);
+}
+
+@media (min-width: 640px) {
+  .header-logo svg {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.header-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .header-title {
+    font-size: 1.25rem;
+  }
+}
+
+.header-subtitle {
+  font-size: 0.875rem;
+  color: var(--navy-200);
+  margin-top: 0.125rem;
+}
+
+.btn-logout {
+  background: none;
+  border: none;
+  color: var(--navy-200);
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-logout:hover {
+  color: var(--white);
+}
+
+/* === Main - Login === */
+.main-login {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+}
+
+@media (min-width: 640px) {
+  .main-login {
+    padding: 3rem 1rem;
+  }
+}
+
+.login-container {
+  width: 100%;
+  max-width: 28rem;
+}
+
+.login-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  text-align: center;
+  margin-bottom: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .login-title {
+    font-size: 1.5rem;
+  }
+}
+
+.login-subtitle {
+  font-size: 0.875rem;
+  color: var(--slate-500);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.login-subtitle.footer-register {
+  margin-bottom: 0;
+}
+
+.register-container {
+  max-width: 32rem;
+}
+
+/* === App layout (sidebar + content) === */
+.app-layout {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+.sidebar {
+  width: 12rem;
+  flex-shrink: 0;
+  background: var(--navy-950);
+  padding: 1rem 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--navy-100);
+  font-size: 0.9375rem;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+}
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+}
+
+.sidebar-item.active {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--white);
+  border-left-color: var(--navy-200);
+}
+
+.sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.sidebar-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-item.active .sidebar-icon {
+  opacity: 1;
+}
+
+.main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1rem;
+  max-width: 56rem;
+  width: 100%;
+}
+
+.layout-panel {
+  display: none;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.layout-panel.active {
+  display: flex;
+}
+
+.layout-panel[aria-hidden="true"] {
+  display: none !important;
+}
+
+.layout-panel[aria-hidden="false"] {
+  display: flex !important;
+}
+
+/* === Footer === */
+.app-footer {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--slate-500);
+}
+
+.dev-credit {
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--slate-400);
+  background: transparent;
+}

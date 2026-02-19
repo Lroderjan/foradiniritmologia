@@ -1,0 +1,16 @@
+/**
+ * Foradini Ritmologia - Estilos modulares
+ * Ponto de entrada único - carrega todos os módulos na ordem correta
+ */
+
+@import 'variables.css';
+@import 'base.css';
+@import 'components.css';
+@import 'layout.css';
+@import 'modais.css';
+@import 'dashboard.css';
+@import 'pacientes.css';
+@import 'agenda.css';
+@import 'relatorio.css';
+@import 'pages.css';
+@import 'responsive.css';

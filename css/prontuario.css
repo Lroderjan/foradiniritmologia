@@ -1,0 +1,621 @@
+/**
+ * Módulo Prontuário - janela full screen
+ */
+
+.prontuario-body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.prontuario-header {
+  background: var(--navy-900);
+  color: var(--white);
+  padding: 1rem 1.5rem;
+  box-shadow: var(--shadow-md);
+}
+
+.prontuario-header-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.prontuario-paciente-nome {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+.prontuario-paciente-detalhes {
+  font-size: 0.9375rem;
+  opacity: 0.95;
+}
+
+.prontuario-sep {
+  margin: 0 0.5rem;
+  opacity: 0.7;
+}
+
+.prontuario-nome-social-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.prontuario-nome-social-destaque {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+
+.prontuario-nome-social-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.9;
+}
+
+.prontuario-genero {
+  font-size: 0.9375rem;
+  opacity: 0.95;
+}
+
+.prontuario-nome-registral {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin-bottom: 0.25rem;
+}
+
+.prontuario-loading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  opacity: 0.95;
+}
+
+.prontuario-ampulheta::before {
+  content: '⏳';
+}
+
+.prontuario-ampulheta {
+  display: inline-block;
+  font-size: 1.25rem;
+  animation: prontuario-ampulheta-girar 1.2s ease-in-out infinite;
+}
+
+@keyframes prontuario-ampulheta-girar {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg); }
+}
+
+.prontuario-main {
+  flex: 1;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
+.prontuario-content {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.prontuario-btn-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  background: var(--navy-900);
+  color: var(--white);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-xl);
+  font-weight: 500;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+}
+
+.prontuario-btn-voltar:hover {
+  text-decoration: none;
+  color: var(--white);
+  background: var(--navy-800);
+}
+
+.prontuario-erro-hint {
+  font-size: 0.9375rem;
+  margin: 0 0 1rem 0;
+  padding: 1rem;
+  background: var(--red-50);
+  color: var(--red-700);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--red-200);
+}
+
+/* Formulário de atendimento */
+.prontuario-form-wrap {
+  margin-top: 1rem;
+}
+
+.prontuario-atendimento-form {
+  max-width: 36rem;
+}
+
+.form-radio-group {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.form-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9375rem;
+  color: var(--slate-700);
+}
+
+.form-radio input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--navy-600);
+}
+
+.atendimento-diagnostico-wrap,
+.atendimento-medicamento-wrap {
+  position: relative;
+}
+
+.medicamento-alertas-wrap {
+  margin-top: 1rem;
+}
+
+.medicamento-alertas-wrap.hidden {
+  display: none;
+}
+
+.medicamento-alerta {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.medicamento-alerta:last-child {
+  margin-bottom: 0;
+}
+
+.medicamento-alerta ul {
+  margin: 0.5rem 0 0 1.25rem;
+  padding: 0;
+}
+
+.medicamento-alerta li {
+  margin-bottom: 0.25rem;
+}
+
+.medicamento-alerta-suspensao {
+  background: var(--amber-50);
+  border: 1px solid var(--amber-200);
+  color: var(--amber-900);
+}
+
+.medicamento-alerta-esvaziamento {
+  background: var(--orange-50);
+  border: 1px solid var(--orange-200);
+  color: var(--orange-900);
+}
+
+.atendimento-diagnostico-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 0.25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  background: var(--white);
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  padding: 0.5rem 0;
+}
+
+.atendimento-diagnostico-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s;
+}
+
+.atendimento-diagnostico-item:hover {
+  background: var(--slate-100);
+}
+
+.atendimento-diagnostico-novo {
+  color: var(--navy-600);
+  font-weight: 500;
+}
+
+.atendimento-diagnostico-item input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--navy-600);
+}
+
+.atendimento-diagnostico-selecionados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.atendimento-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--navy-100);
+  color: var(--navy-800);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+}
+
+.atendimento-tag-remove {
+  padding: 0 0.25rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--navy-600);
+}
+
+.atendimento-tag-remove:hover {
+  color: var(--red-600);
+}
+
+.prontuario-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.prontuario-voltar-wrap {
+  margin-top: 1rem;
+}
+
+/* Blocos de exames */
+.prontuario-exames-wrap {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.prontuario-exames-titulo {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin: 0 0 1.25rem 0;
+}
+
+.exame-bloco {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.exame-bloco:last-child {
+  border-bottom: none;
+}
+
+.exame-bloco-titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--slate-800);
+  margin: 0 0 0.75rem 0;
+}
+
+.exame-upload-wrap {
+  margin-top: 0.5rem;
+}
+
+.exame-file-input {
+  position: absolute;
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  z-index: -1;
+}
+
+.exame-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 1rem;
+  border: 2px dashed var(--slate-300);
+  border-radius: var(--radius-lg);
+  background: var(--slate-50);
+  color: var(--slate-600);
+  font-size: 0.875rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.exame-dropzone:hover,
+.exame-dropzone.exame-dropzone-over {
+  border-color: var(--navy-500);
+  background: var(--navy-50);
+  color: var(--navy-700);
+}
+
+.exame-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.exame-preview-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--slate-200);
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+}
+
+.exame-preview-remove {
+  padding: 0 0.25rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--slate-600);
+}
+
+.exame-preview-remove:hover {
+  color: var(--red-600);
+}
+
+.exame-ler-campos-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.exame-ler-campos-btn {
+  font-size: 0.875rem;
+}
+
+.exame-ler-status {
+  font-size: 0.8125rem;
+  color: var(--slate-600);
+}
+
+.exame-ecg-interpretacao {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.exame-ecg-interpretacao .exame-ecg-resultado {
+  font-size: 0.875rem;
+  color: var(--slate-600);
+  font-style: italic;
+}
+
+/* Bloco Desfecho do atendimento */
+.desfecho-wrap {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.desfecho-titulo {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin: 0 0 1rem 0;
+}
+
+.desfecho-bloco {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--slate-50);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+}
+
+.desfecho-bloco.hidden {
+  display: none;
+}
+
+.desfecho-lembrete-crm {
+  margin-bottom: 0.25rem;
+}
+
+.desfecho-lembrete-crm + .form-hint {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--slate-600);
+}
+
+.tuss-input-wrap {
+  position: relative;
+}
+
+.tuss-selecionado {
+  margin-top: 0.75rem;
+  min-height: 2rem;
+}
+
+.tuss-tag-principal {
+  background: var(--navy-200);
+  color: var(--navy-900);
+  font-weight: 500;
+}
+
+/* Bloco Dispositivos implantáveis */
+.dispositivos-wrap {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.dispositivos-titulo {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin: 0 0 1rem 0;
+}
+
+.dispositivos-bloco {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--slate-50);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-200);
+}
+
+.dispositivos-bloco.hidden {
+  display: none;
+}
+
+.dispositivos-carteirinha {
+  margin-top: 1.5rem;
+}
+
+.dispositivos-carteirinha-upload {
+  position: relative;
+}
+
+.dispositivos-dropzone {
+  min-height: 4rem;
+}
+
+.dispositivos-carteirinha-preview {
+  margin-top: 0.75rem;
+}
+
+.dispositivos-carteirinha-img {
+  max-width: 100%;
+  max-height: 200px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--slate-200);
+  object-fit: contain;
+}
+
+.dispositivos-campos-lidos {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.dispositivos-ler-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dispositivos-ler-btn {
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+}
+
+.dispositivos-ler-status {
+  font-size: 0.8125rem;
+  color: var(--slate-600);
+}
+
+.dispositivos-campos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 520px) {
+  .dispositivos-campos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Resumo do atendimento */
+.resumo-atendimento-wrap {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--slate-200);
+}
+
+.resumo-atendimento-titulo {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--navy-900);
+  margin: 0 0 0.5rem 0;
+}
+
+.resumo-atendimento-desc {
+  margin-bottom: 1rem;
+}
+
+.resumo-atendimento-preview {
+  padding: 1rem;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
+  font-size: 0.9375rem;
+  color: var(--slate-700);
+  margin-bottom: 1rem;
+}
+
+.resumo-preview-linha {
+  margin-bottom: 0.5rem;
+}
+
+.resumo-preview-linha:last-child {
+  margin-bottom: 0;
+}
+
+.resumo-preview-linha strong {
+  color: var(--navy-800);
+  margin-right: 0.35rem;
+}
+
+.resumo-preview-texto {
+  margin-top: 0.25rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid var(--slate-300);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.resumo-preview-vazio {
+  color: var(--slate-500);
+  font-style: italic;
+}
+
+.resumo-referencia-actions {
+  margin-bottom: 0.5rem;
+}

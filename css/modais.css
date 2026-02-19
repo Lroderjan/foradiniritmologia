@@ -1,0 +1,79 @@
+/**
+ * Modais genéricos - overlay, card, close, popup
+ */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: var(--white);
+  border-radius: var(--radius-2xl);
+  padding: 2rem;
+  max-width: min(100%, 28rem);
+  width: 100%;
+  box-shadow: var(--shadow-xl);
+  margin: auto;
+  flex-shrink: 0;
+}
+
+.modal-agenda-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--slate-200);
+  flex-shrink: 0;
+}
+
+.btn-modal-close {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--slate-500);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: var(--transition);
+}
+
+.btn-modal-close:hover {
+  background: var(--slate-100);
+  color: var(--slate-700);
+}
+
+/* Popup de sucesso */
+.modal-overlay.popup-success {
+  padding: 1.5rem;
+}
+
+.popup-success-card {
+  text-align: center;
+  padding: 1.5rem 2rem;
+}
+
+.popup-success-text {
+  font-size: 1rem;
+  color: var(--navy-900);
+  margin: 0;
+  line-height: 1.5;
+}

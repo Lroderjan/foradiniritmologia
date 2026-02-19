@@ -1,0 +1,116 @@
+/**
+ * Ajustes responsivos - mobile e touch
+ */
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 0.875rem;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .main-login {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    padding: 0 0.5rem;
+  }
+
+  .sidebar-item {
+    border-left: none;
+    border-bottom: 3px solid transparent;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .sidebar-item.active {
+    border-left: none;
+    border-bottom-color: var(--navy-200);
+  }
+
+  .main-wrapper {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .main-dashboard {
+    padding: 1.5rem 0.75rem;
+  }
+
+  .dashboard-card {
+    padding: 1.25rem;
+  }
+
+  .form-input {
+    padding: 0.625rem 0.875rem;
+  }
+
+  .btn-primary {
+    padding: 0.75rem 1rem;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-overlay {
+    padding: 0.5rem;
+    align-items: flex-start;
+    padding-top: 1rem;
+  }
+
+  .modal-agenda {
+    max-height: min(95vh, 600px);
+  }
+
+  .modal-agenda-header,
+  .modal-agenda form {
+    padding: 1rem;
+  }
+
+  .modal-agenda .form-group {
+    margin-bottom: 0.875rem;
+  }
+
+  .agenda-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .agenda-item-actions {
+    align-self: flex-end;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-logout,
+  .form-link {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .btn-logout {
+    padding: 0.5rem 0.75rem;
+  }
+}
